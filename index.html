@@ -132,9 +132,34 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,[
 .import-backup{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin:16px 0 8px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--side)}
 .import-backup p{margin-top:3px;font-size:12px}
 .import-review .actions{gap:8px;flex-wrap:wrap;margin-top:16px}
+.trashentry14>svg{flex:0 0 18px;width:18px;height:18px;color:var(--muted)}
+.trashentry14>button{min-height:32px}
+.archived-folders{margin:8px 0 24px}
+.archived-folders h2{margin-bottom:8px}
+.archived-folders .trashentry14{border-bottom:1px solid var(--line)}
+.editor .titleline{align-items:flex-start}
+.editor .titleline .titlemark{margin-top:2px}
+.editor .titleline textarea.titleinput{
+  flex:1;min-width:0;min-height:1.35em;field-sizing:content;
+  display:block;line-height:1.35;resize:none;overflow:hidden;overflow-wrap:anywhere
+}
+.editor .titleline .linkedtitle{display:block;font-size:21px;line-height:1.35;overflow-wrap:anywhere}
+.folderline{position:relative}
+.folderline.folder-before::before,.folderline.folder-after::after{
+  content:'';position:absolute;left:18px;right:1px;height:2px;z-index:1;
+  border-radius:2px;background:var(--accent-ink,var(--accent));pointer-events:none
+}
+.folderline.folder-before::before{top:-1px}
+.folderline.folder-after::after{bottom:-1px}
 @media(min-width:761px){
-  .item,.item.childitem{min-height:36px;padding-top:4px;padding-bottom:4px;line-height:1.5}
-  .item .title,.item.childitem .title{line-height:1.5}
+  .main .item,.main .item.childitem,.main .notionhome .item{
+    min-height:40px;padding-block:7px;line-height:1.55;align-items:center
+  }
+  .main .item .title,.main .notionhome .item .title{line-height:1.55!important}
+  .main .item .childtoggle,.main .item .noteicon,.main .item input[type=checkbox],.main .item .meta{
+    align-self:center;margin-block:0;padding-top:0
+  }
+  .main .item input[type=checkbox]:not(.checkpick),.main .notionhome .item input[type=checkbox]:not(.checkpick){margin-block:0}
 }
 @media(max-width:760px){
   body{font-size:15.5px;line-height:1.5}
@@ -177,7 +202,7 @@ function render(){
  normalizeCards();
  document.documentElement.style.setProperty('--accent',S.accent);document.documentElement.style.setProperty('--tint',S.accent+'19');document.documentElement.style.setProperty('--side',`color-mix(in srgb, ${S.accent} 9%, white)`);
  const b=bget(S.nav),f=fget(S.nav),a=getCards(),title=search?'Search':b?.name||f?.name||({inbox:'Inbox',today:'Today',all:'All tasks',calendar:'Calendar',archive:'Archive',trash:'Trash'}[S.nav]||'Inbox');
- const iscal=!search&&(S.nav==='calendar'||b?.view==='Calendar'||(!b&&!f&&S.views?.[S.nav]==='Calendar'));
+ const iscal=!search&&!['archive','trash'].includes(S.nav)&&(S.nav==='calendar'||b?.view==='Calendar'||(!b&&!f&&S.views?.[S.nav]==='Calendar'));
  const view=b?.view||S.views?.[S.nav]||'List';
  const canAdd=!search&&!['archive','trash','calendar'].includes(S.nav);
  const controls=!search&&S.nav!=='calendar'?`<button class="iconbtn" title="Group and sort" onclick="viewSort(event)">${ico('sort')}</button><button class="iconbtn" title="View options" onclick="viewOptions(event)">${ico('more')}</button>`:'';
@@ -198,7 +223,7 @@ let Q;function quick(col=''){closePop();let b=bget(S.nav);Q={type:'Task',raw:'',
 function settings(){closePop();$('#pop').innerHTML=`<div class="overlay"><div class="modal"><div class="modalhead"><h2>Settings</h2><div class="spacer"></div><button onclick="closePop()">×</button></div><div class="row">Accent colour <input type="color" value="${E(S.accent)}" oninput="S.accent=this.value;save();render()"></div><p class="muted" style="margin:12px 0">Prototype data is stored on this browser only. No account, backend or cloud synchronisation.</p><button onclick="exportData()">Export sample data (JSON)</button><button onclick="if(confirm('Reset all prototype changes?')){S=JSON.parse(JSON.stringify(init));selected='';full=false;closePop();commit('Prototype reset')}">Reset sample data</button></div></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='workspace-demo.json';a.click();URL.revokeObjectURL(a.href)}document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#pop').children.length)closePop();else if(selected){selected='';full=false;render()}}if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==='a'){e.preventDefault();quick()}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&undo&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.activeElement.isContentEditable){e.preventDefault();S=JSON.parse(undo);undo=null;selected='';full=false;commit('Action undone')}});document.addEventListener('pointerdown',e=>{let pop=$('.menu');if(pop&&!pop.contains(e.target)){let a=e.target.closest('[aria-haspopup=listbox],.colourtool');if(!a||a.getAttribute('aria-label')!==$('#pop').dataset.anchor)closePop()}},true);document.addEventListener('click',e=>{if(scheduleOpen&&!e.target.closest('#schedulebox,[aria-label=Schedule],#pop')){scheduleOpen=false;$('#schedulebox')?.classList.add('hidden')}});
 Object.assign(icons,{inbox:'<path d="M4 4h16l2 10v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5z M2 14h6l2 3h4l2-3h6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',tasks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',sort:'<path d="M7 4v16m-4-4 4 4 4-4M17 20V4m-4 4 4-4 4 4"/>',pin:'<path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v7"/>',flag:'<path d="M5 21V3m0 1h14l-3 5 3 5H5"/>',paperclip:'<path d="M8 13l6-6a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l10-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',list:'<path d="M4 5h16M4 12h16M4 19h16"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',subtask:'<path d="M5 3v12a3 3 0 0 0 3 3h4M9 7h12M12 15h9"/>'});
 let formatOpen=false, inboxKind='Task', inboxGroup='Date', collapsedGroups=new Set(), pickerMonth=null;
-function sidebar(){let nodes=[['inbox','inbox','Inbox'],['today','sun','Today'],['all','tasks','All tasks'],['calendar','calendar','Calendar']];let item=(n,i,l)=>`<button class="nav ${S.nav===n?'active':''}" onclick="nav('${n}')" title="${E(l)}"><span class="ico">${navIcon(n,i)}</span><span>${E(l)}</span></button>`;return `<aside class="side ${S.rail?'rail':''} ${mobile?'mobileopen':''}"><div class="brand"><button class="logo" onclick="sideToggle()" aria-label="${S.rail?'Expand':'Collapse'} navigation" title="${S.rail?'Expand':'Collapse'} navigation">w</button>${S.rail&&innerWidth>760?'':'<span>Workspace</span><div class="spacer"></div><button class="collapseNav" title="Collapse navigation" aria-label="Collapse navigation" onclick="sideToggle()">‹‹</button>'}</div>${nodes.map(n=>item(...n)).join('')}<div class="railpins">${[...S.folders,...S.boards].filter(x=>x.navPinned).map(x=>item(x.id,bget(x.id)?'board':'folder',x.name)).join('')}</div><div class="sidesearch"><input class="searchbar" aria-label="Search workspace" placeholder="Search workspace…" value="${E(search)}" oninput="searchChange(this.value)" onkeydown="if(event.key==='Enter'&&innerWidth<=760){mobile=false;render()}"></div><button class="nav railsearch" aria-label="Search workspace" onclick="sideToggle();$('.searchbar')?.focus()">${ico('search')}</button><div class="label">MY WORKSPACE</div><div class="tree">${S.folders.map(f=>`<div class="folderline"><button class="treechev" aria-label="Toggle ${E(f.name)}" onclick="toggleFolder('${f.id}')">${ico(f.open?'down':'chevron')}</button>${item(f.id,'folder',f.name)}</div>${f.open?`<div class="indent">${S.boards.filter(b=>b.folder===f.id).map(b=>item(b.id,'board',b.name)).join('')}</div>`:''}`).join('')}<button class="nav muted" onclick="newFolder()">${ico('plus')} New folder</button><button class="nav muted" onclick="newBoard()">${ico('plus')} New board</button></div><div class="sidebottom">${item('archive','archive','Archive')}${item('trash','trash','Trash')}<button class="nav" onclick="settings()" title="Settings"><span class="ico">${ico('settings')}</span><span>Settings</span></button></div></aside>`}
+function sidebar(){let nodes=[['inbox','inbox','Inbox'],['today','sun','Today'],['all','tasks','All tasks'],['calendar','calendar','Calendar']];let item=(n,i,l)=>`<button class="nav ${S.nav===n?'active':''}" onclick="nav('${n}')" title="${E(l)}"><span class="ico">${navIcon(n,i)}</span><span>${E(l)}</span></button>`;return `<aside class="side ${S.rail?'rail':''} ${mobile?'mobileopen':''}"><div class="brand"><button class="logo" onclick="sideToggle()" aria-label="${S.rail?'Expand':'Collapse'} navigation" title="${S.rail?'Expand':'Collapse'} navigation">w</button>${S.rail&&innerWidth>760?'':'<span>Workspace</span><div class="spacer"></div><button class="collapseNav" title="Collapse navigation" aria-label="Collapse navigation" onclick="sideToggle()">‹‹</button>'}</div>${nodes.map(n=>item(...n)).join('')}<div class="railpins">${[...S.folders,...S.boards].filter(x=>x.navPinned).map(x=>item(x.id,bget(x.id)?'board':'folder',x.name)).join('')}</div><div class="sidesearch"><input class="searchbar" aria-label="Search workspace" placeholder="Search workspace…" value="${E(search)}" oninput="searchChange(this.value)" onkeydown="if(event.key==='Enter'&&innerWidth<=760){mobile=false;render()}"></div><button class="nav railsearch" aria-label="Search workspace" onclick="sideToggle();$('.searchbar')?.focus()">${ico('search')}</button><div class="label">MY WORKSPACE</div><div class="tree">${visibleSpaceFolders().map(f=>`<div class="folderline"><button class="treechev" aria-label="Toggle ${E(f.name)}" onclick="toggleFolder('${f.id}')">${ico(f.open?'down':'chevron')}</button>${item(f.id,'folder',f.name)}</div>${f.open?`<div class="indent">${S.boards.filter(b=>b.folder===f.id).map(b=>item(b.id,'board',b.name)).join('')}</div>`:''}`).join('')}<button class="nav muted" onclick="newFolder()">${ico('plus')} New folder</button><button class="nav muted" onclick="newBoard()">${ico('plus')} New board</button></div><div class="sidebottom">${item('archive','archive','Archive')}${item('trash','trash','Trash')}<button class="nav" onclick="settings()" title="Settings"><span class="ico">${ico('settings')}</span><span>Settings</span></button></div></aside>`}
 function toggleFormat(){formatOpen=!formatOpen;$('#formatwrap').classList.toggle('hidden',!formatOpen);$('.formatToggle').setAttribute('aria-expanded',formatOpen)}
 function inboxAdd(){return `<div class="inboxadd"><button class="iconbtn" aria-label="Add task or note" title="Choose task or note" onclick="inboxType(event)">${ico(inboxKind==='Task'?'tasks':'note')}${ico('down')}</button><input id="inlineadd" placeholder="Add ${inboxKind.toLowerCase()}" onkeydown="if(event.key==='Enter')inlineAdd()"></div>`}
 function inboxType(e){menu(e,[['Task',"inboxKind='Task';render();$('#inlineadd').focus()"],['Note',"inboxKind='Note';render();$('#inlineadd').focus()"]])}
@@ -215,7 +240,7 @@ function menu(e,items){let anchor=e.currentTarget;popupAtAnchor(items.map(([l,a]
 function cardMenu(e,i){let c=cget(i);menu(e,[['Add subtask',`addSub('${i}','sub')`],['Open',`openCard('${i}')`],[c.pin?'Unpin':'Pin',`setCard('${i}','pin',!${!!c.pin})`],['Move to…',`movePicker('${i}')`],['Upload attachment',`openCard('${i}');$('#attachfile').click()`],['Convert to '+(c.type==='Task'?'note':'task'),`convert('${i}','${c.type==='Task'?'Note':'Task'}')`],['Duplicate',`duplicate('${i}')`],[c.archived?'Unarchive':'Archive',`archiveCard('${i}')`],[c.deleted?'Restore':'Delete',`deleteCard('${i}')`]])}
 function priorityControl(c){let colors={Urgent:'#a23f57',High:'#c74742',Medium:'#ba831d',Low:'#426cca',None:'#999'};return `<button class="prioritybutton" aria-haspopup="listbox" aria-label="Priority" title="Priority: ${E(c.priority)}" onclick="priorityPopup(event,'${c.id}')" style="color:${colors[c.priority]||colors.None}">${ico('flag')}<span>${c.priority==='None'?'':E(c.priority)}</span></button>`}
 function priorityPopup(e,i){let colors={Urgent:'#a23f57',High:'#c74742',Medium:'#ba831d',Low:'#426cca',None:'#999'};showDrop(e.currentTarget,Object.keys(colors).map(x=>`<button onclick="closePop();setCard('${i}','priority','${x}')"><span class="rowflex"><span style="color:${colors[x]}">${ico('flag')}</span>${x}</span>${cget(i).priority===x?ico('check'):''}</button>`).join(''),'Priority')}
-function movePicker(i,event){let c=cget(i);let a=event?.currentTarget||$('.currentpath');let html=`<div class="movepop"><input placeholder="Search" aria-label="Find destination" oninput="filterDest(this.value)"><div class="movelist"><button class="moveoption ${!c.board&&!c.folder?'current':''}" data-dest="inbox" onclick="moveDestination('${i}','','')">${ico('inbox')} Inbox ${!c.board&&!c.folder?ico('check'):''}</button>${S.folders.map(f=>`<button class="moveoption ${c.folder===f.id&&!c.board?'current':''}" data-dest="${E(f.name.toLowerCase())}" onclick="moveDestination('${i}','','${f.id}')">${ico('folder')} ${E(f.name)} ${c.folder===f.id&&!c.board?ico('check'):''}</button>${S.boards.filter(b=>b.folder===f.id).map(b=>`<button class="moveoption boarddest ${c.board===b.id?'current':''}" data-dest="${E((f.name+' '+b.name).toLowerCase())}" onclick="moveDestination('${i}','${b.id}','')">${ico('board')} ${E(b.name)} ${c.board===b.id?ico('check'):''}</button>`).join('')}`).join('')}</div></div>`;let p=popupAtAnchor(html,a);p.style.width='270px';p.querySelector('input').focus()}
+function movePicker(i,event){let c=cget(i);let a=event?.currentTarget||$('.currentpath');let html=`<div class="movepop"><input placeholder="Search" aria-label="Find destination" oninput="filterDest(this.value)"><div class="movelist"><button class="moveoption ${!c.board&&!c.folder?'current':''}" data-dest="inbox" onclick="moveDestination('${i}','','')">${ico('inbox')} Inbox ${!c.board&&!c.folder?ico('check'):''}</button>${visibleSpaceFolders().map(f=>`<button class="moveoption ${c.folder===f.id&&!c.board?'current':''}" data-dest="${E(f.name.toLowerCase())}" onclick="moveDestination('${i}','','${f.id}')">${ico('folder')} ${E(f.name)} ${c.folder===f.id&&!c.board?ico('check'):''}</button>${S.boards.filter(b=>b.folder===f.id).map(b=>`<button class="moveoption boarddest ${c.board===b.id?'current':''}" data-dest="${E((f.name+' '+b.name).toLowerCase())}" onclick="moveDestination('${i}','${b.id}','')">${ico('board')} ${E(b.name)} ${c.board===b.id?ico('check'):''}</button>`).join('')}`).join('')}</div></div>`;let p=popupAtAnchor(html,a);p.style.width='270px';p.querySelector('input').focus()}
 function dialog(title,html,submit,action='Save'){closePop();$('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><form class="modal" onsubmit="event.preventDefault()" role="dialog" aria-label="${E(title)}"><div class="modalhead"><h2>${E(title)}</h2><div class="spacer"></div><button type="button" onclick="closePop()" aria-label="Close">${ico('x')}</button></div>${html}<div class="actions"><button type="button" onclick="closePop()">Cancel</button><button class="primary" type="submit">${E(action)}</button></div></form></div>`;let f=$('#pop form');f.addEventListener('submit',()=>submit(f));f.querySelector('input,textarea')?.focus()}
 function textDialog(title,value,fn,action='Save'){dialog(title,`<input name="name" aria-label="${E(title)}" required style="width:100%" value="${E(value)}">`,f=>{let v=f.elements.name.value.trim();if(v){closePop();fn(v)}},action)}
 function addColumn(){textDialog('Column name','',n=>{let b=bget(S.nav);b.columns.push({id:id(),name:n,color:'#a28bc5',mode:'none',sections:[]});commit();let k=$('.kanban');if(k)k.scrollLeft=k.scrollWidth},'Add column')}
@@ -279,7 +304,7 @@ function editIdentity(kind,obj,callback){let choice=obj?.emoji||'',base=kind==='
 function renameBoard(){let b=bget(S.nav);editIdentity('Board',b,(n,e)=>{b.name=n;b.emoji=e;commit()})}
 function editFolder(i){let f=fget(i);editIdentity('Folder',f,(n,e)=>{f.name=n;f.emoji=e;commit()})}
 function newFolder(){editIdentity('Folder',null,(n,e)=>{let f={id:id(),name:n,emoji:e,icon:'folder',open:true,goal:'',milestone:'',links:''};S.folders.push(f);nav(f.id)})}
-function newBoard(fid){editIdentity('Board',null,(n,e)=>{let f=fget(fid)||fget(S.nav)||S.folders[0];let b={id:id(),folder:f.id,name:n,emoji:e,icon:'board',view:'List',columns:[{id:id(),name:'General',color:'#a28bc5',mode:'none',sections:[]}]};S.boards.push(b);f.open=true;nav(b.id)})}
+function newBoard(fid){editIdentity('Board',null,(n,e)=>{let f=fget(fid)||fget(S.nav)||visibleSpaceFolders()[0];if(!f||hiddenSpaceFolders().has(f.id)){notify('Create or restore a folder first');return}let b={id:id(),folder:f.id,name:n,emoji:e,icon:'board',view:'List',columns:[{id:id(),name:'General',color:'#a28bc5',mode:'none',sections:[]}]};S.boards.push(b);f.open=true;nav(b.id)})}
 for(let x of [...S.folders,...S.boards]){let m=leadingEmoji(x.name);if(m){x.name=m.name;x.emoji=x.emoji||m.emoji}}
 
 // v0.7: shared interaction, filing and modular homepages.
@@ -345,7 +370,7 @@ let navScroll08={side:0,tree:0};let originalRender08=render;render=function(){or
 
 // v0.9
 icons.menu='<path d="M4 6h16M4 12h11M4 18h16M18 10l3 2-3 2"/>';icons.search='<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>';
-function moveBoardDialog(i){let b=bget(i);if(!b)return;dialog('Move board',`<label class="row">Destination folder <select name="destination">${S.folders.map(f=>`<option value="${f.id}" ${f.id===b.folder?'selected':''}>${E((f.emoji?f.emoji+' ':'')+f.name)}</option>`).join('')}</select></label>`,form=>{let f=fget(form.elements.destination.value);if(!f)return;snapshot();b.folder=f.id;f.open=true;for(let {card:c} of walkCards())if(c.board===i)c.folder='';closePop();commit('Board moved')},'Move board')}
+function moveBoardDialog(i){let b=bget(i);if(!b)return;dialog('Move board',`<label class="row">Destination folder <select name="destination">${visibleSpaceFolders().map(f=>`<option value="${f.id}" ${f.id===b.folder?'selected':''}>${E((f.emoji?f.emoji+' ':'')+f.name)}</option>`).join('')}</select></label>`,form=>{let f=fget(form.elements.destination.value);if(!f)return;snapshot();b.folder=f.id;f.open=true;for(let {card:c} of walkCards())if(c.board===i)c.folder='';closePop();commit('Board moved')},'Move board')}
 // Preserve authored rich HTML; repair old plain-text imports only. If raw source is available,
 // recover it only when the stored content is text-equivalent, avoiding overwriting later edits.
 const baseInline09=inlineMD;inlineMD=function(s){return baseInline09(String(s).replace(/\\([()[\]{}.!#_])/g,'$1'))};
@@ -417,7 +442,7 @@ document.addEventListener('dragstart',ev=>{let x=ev.target.closest('[data-gceven
 document.addEventListener('dragend',()=>gcDrag='');
 document.addEventListener('dragover',ev=>{if(gcDrag&&ev.target.closest('[data-gcdate]'))ev.preventDefault()});
 document.addEventListener('drop',async ev=>{let t=ev.target.closest('[data-gcdate]'),r=gcProjected.get(gcDrag);if(!t||!r)return;ev.preventDefault();ev.stopPropagation();gcDrag='';let {c,e}=r;if(!gcWritable(c))return;let all=!!e.start.date,old=new Date(all?e.start.date+'T00:00:00':e.start.dateTime),end=new Date(all?e.end.date+'T00:00:00':e.end.dateTime),d=t.dataset.gcdate,tm=t.dataset.gctime||'';let target=new Date(d+'T'+(all?'00:00':tm||gcClock(old))+':00'),finish=new Date(+target+(+end-+old));if(all){let days=Math.round((+end-+old)/86400000);finish=new Date(target);finish.setDate(finish.getDate()+days)}dialog('Reschedule Google event',`<p>Move ${E(e.summary||'event')} to ${E(dateLabel(d))}${tm&&!all?' at '+E(tm):''}?${e.attendees?.length?' Guests may be notified.':''}</p>`,async()=>{try{await gcApi('/calendars/'+encodeURIComponent(c.id)+'/events/'+encodeURIComponent(e.id),{sendUpdates:'all'},'PATCH',{start:all?{date:d}:{dateTime:target.toISOString()},end:all?{date:day(finish)}:{dateTime:finish.toISOString()}});closePop();gcRangeKey='';await gcRefresh(true);notify('Event rescheduled')}catch(x){notify(x.message)}},'Reschedule')},true);
-const oldSidebar12=sidebar;sidebar=function(){let h=oldSidebar12();return h.replace(/<div class="railpins">[\s\S]*?<\/div><div class="sidesearch">/,()=>`<div class="railpins">${[...S.folders,...S.boards].filter(x=>x.navPinned).map(x=>`<button class="nav ${S.nav===x.id?'active':''}" onclick="nav('${x.id}')" title="${E(x.name)}" aria-label="${E(x.name)}"><span class="railbadge12 ${x.emoji?'emoji12':''}">${E(x.emoji||Array.from(x.name.trim())[0]?.toUpperCase()||'?')}</span></button>`).join('')}</div><div class="sidesearch">`)};
+const oldSidebar12=sidebar;sidebar=function(){let h=oldSidebar12();return h.replace(/<div class="railpins">[\s\S]*?<\/div><div class="sidesearch">/,()=>`<div class="railpins">${visibleSpacePins().filter(x=>x.navPinned).map(x=>`<button class="nav ${S.nav===x.id?'active':''}" onclick="nav('${x.id}')" title="${E(x.name)}" aria-label="${E(x.name)}"><span class="railbadge12 ${x.emoji?'emoji12':''}">${E(x.emoji||Array.from(x.name.trim())[0]?.toUpperCase()||'?')}</span></button>`).join('')}</div><div class="sidesearch">`)};
 function lum12(hex){let a=hex.match(/\w\w/g).slice(0,3).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return a[0]*.2126+a[1]*.7152+a[2]*.0722}
 function ink12(hex){if(!/^#[0-9a-f]{6}$/i.test(hex))return '#51406e';let a=hex.slice(1).match(/../g).map(x=>parseInt(x,16));let x=hex;while(lum12(x)>.14){a=a.map(v=>Math.floor(v*.91));x='#'+a.map(v=>v.toString(16).padStart(2,'0')).join('')}return x}
 const renderBefore12=render;render=function(){document.documentElement.style.setProperty('--accent-ink',ink12(S.accent));document.documentElement.style.setProperty('--accent-on',lum12(gcColour(S.accent))>.179?'#202124':'#ffffff');renderBefore12();if(S.nav==='calendar'&&gcConnected())queueMicrotask(()=>gcRefresh())};
@@ -425,12 +450,106 @@ const renderBefore12=render;render=function(){document.documentElement.style.set
 setInterval(()=>{if(S.nav==='calendar'&&gcConnected())gcRefresh(true)},300000);
 
 document.addEventListener('click',e=>{let a=e.target.closest('.linkedtitle a');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();if(selected)editLinkedTitle12(a.closest('.linkedtitle'),selected)}},true);
-function editLinkedTitle12(el,i){let c=cget(i),x=document.createElement("input");x.className="titleinput";x.value=c.title;x.setAttribute("aria-label","Title");x.oninput=()=>setCard(i,"title",x.value,false);x.onblur=()=>{save();render()};x.onkeydown=e=>{if(e.key==="Enter")x.blur()};el.replaceWith(x);x.focus()}
+function editLinkedTitle12(el,i){
+  const card=cget(i);
+  if(!card||!el)return;
+  const input=document.createElement('textarea');
+  input.className='titleinput';
+  input.rows=1;
+  input.value=card.title;
+  input.setAttribute('aria-label','Title');
+  input.oninput=()=>saveEditorTitle(input,i);
+  input.onblur=()=>{save();render()};
+  input.onkeydown=finishEditorTitle;
+  el.replaceWith(input);
+  sizeEditorTitle(input);
+  input.focus();
+}
 
 
 // v0.13: private data structure unchanged; homepage board shortcuts refer to board IDs.
 const baseSidebar13=sidebar;sidebar=function(){let h=baseSidebar13();h=h.replace('<div class="label">MY WORKSPACE</div>','<div class="label workspace-label13">MY WORKSPACE<button title="New folder" aria-label="New folder" onclick="newFolder()">'+ico('plus')+'</button></div>');h=h.replace(/<button class="nav muted" onclick="newFolder\(\)">[\s\S]*?<\/button><button class="nav muted" onclick="newBoard\(\)">[\s\S]*?<\/button>/,'');return h};
-function wireSidebar13(){let side=$('.side');if(!side)return;for(let el of side.querySelectorAll('.tree .nav')){let m=el.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/),x=m&&(bget(m[1])||fget(m[1]));if(!x)continue;if(bget(x.id)){el.draggable=true;el.addEventListener('dragstart',e=>{e.dataTransfer.setData('application/x-workspace-board',x.id);e.dataTransfer.effectAllowed='move';dragBoard13=x.id});el.addEventListener('dragend',()=>{dragBoard13='';side.querySelectorAll('.drop13').forEach(n=>n.classList.remove('drop13'))})}else{let line=el.closest('.folderline');if(!line)continue;let plus=document.createElement('button');plus.type='button';plus.className='folderplus13';plus.title='Add board to '+x.name;plus.setAttribute('aria-label',plus.title);plus.innerHTML=ico('plus');plus.onclick=e=>{e.stopPropagation();newBoard(x.id)};line.append(plus);line.addEventListener('dragover',e=>{if(!dragBoard13&&!Array.from(e.dataTransfer.types).includes('application/x-workspace-board'))return;e.preventDefault();e.dataTransfer.dropEffect='move';line.classList.add('drop13')});line.addEventListener('dragleave',e=>{if(!line.contains(e.relatedTarget))line.classList.remove('drop13')});line.addEventListener('drop',e=>{let bid=e.dataTransfer.getData('application/x-workspace-board')||dragBoard13;if(!bid||!bget(bid))return;e.preventDefault();e.stopPropagation();dragBoard13='';line.classList.remove('drop13');moveBoard13(bid,x.id)})}}}
+function wireSidebar13(){
+  const side=$('.side');
+  if(!side)return;
+  for(const button of side.querySelectorAll('.tree .nav')){
+    const key=button.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/)?.[1];
+    const folder=fget(key),board=bget(key);
+    if(board){
+      button.draggable=true;
+      button.addEventListener('dragstart',event=>{
+        event.dataTransfer.setData('application/x-workspace-board',board.id);
+        event.dataTransfer.effectAllowed='move';
+        dragBoard13=board.id;
+      });
+      button.addEventListener('dragend',()=>{
+        dragBoard13='';
+        side.querySelectorAll('.drop13').forEach(line=>line.classList.remove('drop13'));
+      });
+    }
+    if(!folder)continue;
+    const line=button.closest('.folderline');
+    button.draggable=true;
+    button.addEventListener('dragstart',event=>{
+      closePop();
+      draggedFolder=folder.id;
+      event.dataTransfer.setData('application/x-spaces-folder',folder.id);
+      event.dataTransfer.effectAllowed='move';
+    });
+    button.addEventListener('dragend',()=>clearFolderDrag(side));
+    button.addEventListener('keydown',event=>{
+      if(!event.altKey||!['ArrowUp','ArrowDown'].includes(event.key))return;
+      event.preventDefault();
+      moveFolderStep(folder.id,event.key==='ArrowUp'?-1:1);
+    });
+    const plus=document.createElement('button');
+    plus.type='button';
+    plus.className='folderplus13';
+    plus.title='Add board to '+folder.name;
+    plus.setAttribute('aria-label',plus.title);
+    plus.innerHTML=ico('plus');
+    plus.onclick=event=>{event.stopPropagation();newBoard(folder.id)};
+    line.append(plus);
+    const isAfter=event=>{
+      const bounds=line.getBoundingClientRect();
+      return event.clientY>bounds.top+bounds.height/2;
+    };
+    line.addEventListener('dragover',event=>{
+      if(draggedFolder){
+        if(draggedFolder===folder.id)return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect='move';
+        const after=isAfter(event);
+        line.classList.toggle('folder-before',!after);
+        line.classList.toggle('folder-after',after);
+      }else if(dragBoard13||event.dataTransfer.types.includes('application/x-workspace-board')){
+        event.preventDefault();
+        event.dataTransfer.dropEffect='move';
+        line.classList.add('drop13');
+      }
+    });
+    line.addEventListener('dragleave',event=>{
+      if(!line.contains(event.relatedTarget))line.classList.remove('drop13','folder-before','folder-after');
+    });
+    line.addEventListener('drop',event=>{
+      if(draggedFolder){
+        event.preventDefault();
+        event.stopPropagation();
+        const source=draggedFolder;
+        clearFolderDrag(side);
+        reorderSpaceFolder(source,folder.id,isAfter(event));
+        return;
+      }
+      const boardId=event.dataTransfer.getData('application/x-workspace-board')||dragBoard13;
+      if(!bget(boardId))return;
+      event.preventDefault();
+      event.stopPropagation();
+      dragBoard13='';
+      line.classList.remove('drop13');
+      moveBoard13(boardId,folder.id);
+    });
+  }
+}
 let dragBoard13='';function moveBoard13(bid,fid){let b=bget(bid),f=fget(fid);if(!b||!f||b.folder===fid)return;snapshot();b.folder=fid;f.open=true;commit('Board moved to '+f.name)}
 const oldNavContext13=navContext11;navContext11=function(e,el){let m=el.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/),b=m&&bget(m[1]);if(!b)return oldNavContext13(e,el);e.preventDefault();let p=popupAtAnchor(`<button data-pin>${ico('pin')} ${b.navPinned?'Unpin':'Pin to sidebar'}</button><button data-move>${ico('folder')} Move board</button>`,el);p.querySelector('[data-pin]').onclick=()=>toggleNavPin11(b.id);p.querySelector('[data-move]').onclick=()=>moveBoardDialog(b.id);return true};
 function eligibleBoards13(f){let ids=new Set([f.id]),size=-1;while(size!==ids.size){size=ids.size;for(let x of S.folders)if(ids.has(x.parent||x.folder))ids.add(x.id)}return S.boards.filter(b=>ids.has(b.folder))}
@@ -441,7 +560,7 @@ const baseCalendar13=calendar;calendar=function(a){let h=baseCalendar13(a);if(S.
 // Capture: one input, concise recognition, optional editable fields. No compulsory form.
 function quickParsed13(){let p=Q.parse&&Q.type==='Task'?parse(Q.raw):{title:Q.raw,due:'',time:'',priority:'None',tags:'',repeat:'',reminder:''};return {...p,...(Q.edits||{})}}
 function quick(col=''){closePop();let b=bget(S.nav);Q={type:'Task',raw:'',board:col?(b?.id||''):'',folder:'',col:col||'',parse:true,edits:{}};showQuick();$('#qraw').focus()}
-function showQuick(){let p=quickParsed13();$('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal quick13" role="dialog" aria-label="Quick capture"><div class="modalhead"><h2>Quick capture</h2><div class="spacer"></div><button aria-label="Close" onclick="closePop()">${ico('x')}</button></div><div class="tabs" style="width:max-content">${['Task','Note'].map(t=>`<button class="${Q.type===t?'active':''}" onclick="Q.type='${t}';Q.edits={};showQuick();$('#qraw').focus()">${t}</button>`).join('')}</div><textarea id="qraw" placeholder="${Q.type==='Task'?'Add a task…':'Write a note…'}" oninput="updateQuick(this.value)" onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();saveQuick()}">${E(Q.raw)}</textarea><div id="qpreview">${preview(p)}</div><div class="qdest13">${ico('folder')}<select id="qdest" aria-label="Destination" onchange="quickDestination13(this.value)"><option value="">Inbox</option>${S.folders.map(f=>`<option value="f:${f.id}" ${Q.folder===f.id?'selected':''}>${E(f.name)}</option><optgroup label="${E(f.name)}">${S.boards.filter(b=>b.folder===f.id).map(b=>`<option value="b:${b.id}" ${Q.board===b.id?'selected':''}>${E(b.name)}</option>`).join('')}</optgroup>`).join('')}</select></div><div class="actions"><button onclick="closePop()">Cancel</button><button class="primary" onclick="saveQuick()">Add ${Q.type.toLowerCase()}</button></div></div></div>`}
+function showQuick(){let p=quickParsed13();$('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal quick13" role="dialog" aria-label="Quick capture"><div class="modalhead"><h2>Quick capture</h2><div class="spacer"></div><button aria-label="Close" onclick="closePop()">${ico('x')}</button></div><div class="tabs" style="width:max-content">${['Task','Note'].map(t=>`<button class="${Q.type===t?'active':''}" onclick="Q.type='${t}';Q.edits={};showQuick();$('#qraw').focus()">${t}</button>`).join('')}</div><textarea id="qraw" placeholder="${Q.type==='Task'?'Add a task…':'Write a note…'}" oninput="updateQuick(this.value)" onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();saveQuick()}">${E(Q.raw)}</textarea><div id="qpreview">${preview(p)}</div><div class="qdest13">${ico('folder')}<select id="qdest" aria-label="Destination" onchange="quickDestination13(this.value)"><option value="">Inbox</option>${visibleSpaceFolders().map(f=>`<option value="f:${f.id}" ${Q.folder===f.id?'selected':''}>${E(f.name)}</option><optgroup label="${E(f.name)}">${S.boards.filter(b=>b.folder===f.id).map(b=>`<option value="b:${b.id}" ${Q.board===b.id?'selected':''}>${E(b.name)}</option>`).join('')}</optgroup>`).join('')}</select></div><div class="actions"><button onclick="closePop()">Cancel</button><button class="primary" onclick="saveQuick()">Add ${Q.type.toLowerCase()}</button></div></div></div>`}
 function quickDestination13(v){Q.folder=v.startsWith('f:')?v.slice(2):'';Q.board=v.startsWith('b:')?v.slice(2):'';Q.col=''}
 function preview(p){let chips=[];if(p.due)chips.push(['calendar',dateLabel(p.due)]);if(p.time)chips.push(['calendar',new Date('2000-01-01T'+p.time).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true})]);if(p.priority&&p.priority!=='None')chips.push(['flag',p.priority]);if(p.tags)chips.push(['tag',p.tags]);if(p.repeat)chips.push(['repeat',p.repeat]);if(p.reminder)chips.push(['bell',p.reminder]);let changed=p.title!==Q.raw.trim()&&!!Q.raw.trim();return `${chips.length||changed?`<div class="qsummary13">${changed?`<span class="qtitle13">${E(p.title)}</span>`:''}${chips.map(([i,t])=>`<span class="qchip13">${ico(i)}${E(t)}</span>`).join('')}</div>`:''}<details class="qdetails13" ${Q.details?'open':''} ontoggle="Q.details=this.open"><summary>${chips.length?'Edit recognised details':'Add details'}</summary><div class="qfields13">${Q.type==='Task'?`<label class="qparse13 qfull13" style="flex-direction:row"><input type="checkbox" ${Q.parse?'checked':''} onchange="Q.parse=this.checked;Q.edits={};updateQuick(Q.raw)"> Recognise dates and properties</label>`:''}<label class="qfull13">Title<input id="qtitle" value="${E(p.title)}" oninput="Q.edits.title=this.value"></label>${Q.type==='Task'?`<label>Due date<input id="qdue" type="date" value="${E(p.due)}" onchange="Q.edits.due=this.value"></label><label>Time<input id="qtime" type="time" value="${E(p.time)}" onchange="Q.edits.time=this.value"></label>`:''}<label>Priority<select id="qpriority" onchange="Q.edits.priority=this.value">${['None','Low','Medium','High','Urgent'].map(x=>`<option ${p.priority===x?'selected':''}>${x}</option>`).join('')}</select></label><label>Tags<input id="qtags" value="${E(p.tags)}" oninput="Q.edits.tags=this.value"></label>${Q.type==='Task'?`<label>Repeat<input id="qrepeat" value="${E(p.repeat)}" oninput="Q.edits.repeat=this.value"></label><label>Reminder<input id="qreminder" value="${E(p.reminder)}" oninput="Q.edits.reminder=this.value"></label>`:''}</div></details>`}
 function updateQuick(v){Q.raw=v;Q.edits={};$('#qpreview').innerHTML=preview(quickParsed13())}
@@ -472,6 +591,150 @@ let lastPage14='';const renderBefore14=render;render=function(){let k=search?'se
 // v0.15: retain the colour manager's existing actions, reposition its controls.
 const settingsBefore15=settings;settings=function(){settingsBefore15();let row=$('.settingspane .accentpreview')?.closest('.settingsrow');if(!row)return;row.closest('section').classList.add('appearance15');let intro=row.firstElementChild,p=intro.querySelector('p'),manage=row.querySelector('.managecolours14');if(!p||!manage)return;let heading=document.createElement('div');heading.className='accentheading15';let label=document.createElement('span');label.textContent='Accent colour';heading.append(label,manage);intro.replaceChildren(heading,p);manage.setAttribute('aria-expanded',String(!row.querySelector('.colourremove14').classList.contains('hidden')));manage.addEventListener('click',()=>manage.setAttribute('aria-expanded',String(!row.querySelector('.colourremove14').classList.contains('hidden'))))};
 
+// Folder ordering and archiving share the existing Spaces backup and sync format.
+let draggedFolder='';
+function clearFolderDrag(side){
+  draggedFolder='';
+  side.querySelectorAll('.folder-before,.folder-after').forEach(line=>line.classList.remove('folder-before','folder-after'));
+}
+function hiddenSpaceFolders(){
+  const hidden=new Set();
+  for(const folder of S.folders){
+    if(folder.folderArchived===true)for(const key of descendants14(folder.id))hidden.add(key);
+  }
+  return hidden;
+}
+function visibleSpaceFolders(){
+  const hidden=hiddenSpaceFolders();
+  return S.folders.filter(folder=>!hidden.has(folder.id));
+}
+function visibleSpacePins(){
+  const hidden=hiddenSpaceFolders();
+  return [
+    ...S.folders.filter(folder=>!hidden.has(folder.id)),
+    ...S.boards.filter(board=>!hidden.has(board.folder))
+  ];
+}
+function cardInHiddenFolder(card,hidden,boards){
+  return hidden.has(card.folder)||boards.has(card.board);
+}
+const cardsBeforeFolderArchive=getCards,folderCardsBeforeArchive=folderCards,boardsBeforeFolderArchive=eligibleBoards13;
+function filterArchivedFolderCards(cards){
+  const hidden=hiddenSpaceFolders();
+  if(!hidden.size)return cards;
+  const boards=new Set(S.boards.filter(board=>hidden.has(board.folder)).map(board=>board.id));
+  return cards.filter(card=>!cardInHiddenFolder(card,hidden,boards));
+}
+getCards=function(){
+  const cards=cardsBeforeFolderArchive();
+  return S.nav==='trash'?cards:filterArchivedFolderCards(cards);
+};
+folderCards=function(folder){return filterArchivedFolderCards(folderCardsBeforeArchive(folder))};
+eligibleBoards13=function(folder){
+  const hidden=hiddenSpaceFolders();
+  return boardsBeforeFolderArchive(folder).filter(board=>!hidden.has(board.folder));
+};
+function reorderSpaceFolder(sourceId,targetId,after){
+  if(sourceId===targetId)return false;
+  const visible=visibleSpaceFolders();
+  const source=visible.find(folder=>folder.id===sourceId);
+  const target=visible.find(folder=>folder.id===targetId);
+  if(!source||!target)return false;
+  const index=S.folders.indexOf(source), targetIndex=S.folders.indexOf(target);
+  const insert=targetIndex+Number(after)-Number(index<targetIndex);
+  if(insert===index)return false;
+  snapshot();
+  S.folders.splice(index,1);
+  S.folders.splice(insert,0,source);
+  commit('Folder moved');
+  document.querySelector('.tree .nav[onclick="nav(\''+source.id+'\')"]')?.focus({preventScroll:true});
+  return true;
+}
+function moveFolderStep(key,direction){
+  const visible=visibleSpaceFolders();
+  const index=visible.findIndex(folder=>folder.id===key);
+  const target=index<0?null:visible[index+direction];
+  if(target)reorderSpaceFolder(key,target.id,direction>0);
+}
+function setSpaceFolderArchived(key,archived){
+  const folder=fget(key);
+  if(!folder||Boolean(folder.folderArchived)===archived)return;
+  snapshot();
+  if(archived)folder.folderArchived=true;
+  else delete folder.folderArchived;
+  closePop();
+  if(archived){
+    const hidden=hiddenSpaceFolders();
+    if(hidden.has(S.nav)||hidden.has(bget(S.nav)?.folder)){
+      nav('archive');
+      notify('Folder archived');
+      return;
+    }
+    selected='';full=false;bulk=false;picks.clear();
+  }
+  commit(archived?'Folder archived':'Folder restored');
+}
+function appendFolderActions(menu,folder){
+  if(!menu||!folder)return;
+  const visible=visibleSpaceFolders();
+  const index=visible.indexOf(folder);
+  const items=[
+    ['Move up',index>0,()=>moveFolderStep(folder.id,-1)],
+    ['Move down',index>=0&&index+1<visible.length,()=>moveFolderStep(folder.id,1)],
+    ['Archive folder',true,()=>setSpaceFolderArchived(folder.id,true)]
+  ];
+  for(const [label,show,action] of items){
+    if(!show)continue;
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=label;
+    button.onclick=()=>{closePop();action()};
+    menu.insertBefore(button,menu.querySelector('.danger14'));
+  }
+}
+const folderViewOptions=viewOptions,folderNavContext=navContext11,archiveList=list;
+viewOptions=function(event){
+  folderViewOptions(event);
+  appendFolderActions($('.viewmenu'),fget(S.nav));
+};
+navContext11=function(event,button){
+  const result=folderNavContext(event,button);
+  const id=button.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/)?.[1];
+  appendFolderActions($('.menu'),fget(id));
+  return result;
+};
+list=function(cards,board){
+  const contents=archiveList(cards,board);
+  if(S.nav!=='archive'||search)return contents;
+  const folders=S.folders.filter(folder=>folder.folderArchived===true);
+  if(!folders.length)return contents;
+  return `<section class="archived-folders"><h2>Archived folders</h2>${folders.map(folder=>`
+    <div class="trashentry14">${ico('folder')}<div title="${E(folder.name)}">${E(folder.name)}</div>
+      <button type="button" data-folder="${E(folder.id)}" onclick="setSpaceFolderArchived(this.dataset.folder,false)">Restore</button>
+    </div>`).join('')}</section>${cards.length?'<h2>Archived tasks and notes</h2>'+contents:''}`;
+};
+
+const editorBeforeTitleWrap=editor;
+editor=function(card){
+  return editorBeforeTitleWrap(card).replace(/<input class="titleinput"[^>]*>/,()=>`<textarea class="titleinput" aria-label="Title" rows="1" oninput="saveEditorTitle(this,'${E(card.id)}')" onkeydown="finishEditorTitle(event)">${E(card.title)}</textarea>`);
+};
+function sizeEditorTitle(input){
+  if(!input||CSS.supports('field-sizing','content'))return;
+  input.style.height='auto';
+  input.style.height=input.scrollHeight+'px';
+}
+function saveEditorTitle(input,id){
+  input.value=input.value.replace(/[\r\n]+/g,' ');
+  setCard(id,'title',input.value,false);
+  sizeEditorTitle(input);
+}
+function finishEditorTitle(event){
+  if(event.key!=='Enter'||event.isComposing)return;
+  event.preventDefault();
+  event.currentTarget.blur();
+}
+window.addEventListener('resize',()=>sizeEditorTitle($('.editor .titleinput')));
+
 // v0.16: Spaces identity, per-user sync bridge and Google Drive attachments.
 const spacesSafeHTML15=safeHTML;
 safeHTML=function(raw){let doc=new DOMParser().parseFromString(spacesSafeHTML15(raw),'text/html');for(let el of doc.body.querySelectorAll('*')){if(el.tagName==='IMG'&&!/^data:image\/(png|jpeg|gif|webp);base64,/i.test(el.getAttribute('src')||'')){el.remove();continue}if(el.hasAttribute('style')){let keep=[];for(let part of el.getAttribute('style').split(';')){let [name,...rest]=part.split(':'),value=rest.join(':').trim();name=name.trim().toLowerCase();if(['color','background','background-color','font-weight','font-style','text-decoration','text-align'].includes(name)&&!/(url\s*\(|expression|@import|\\)/i.test(value))keep.push(name+':'+value)}keep.length?el.setAttribute('style',keep.join(';')):el.removeAttribute('style')}if(el.tagName==='A'){el.setAttribute('target','_blank');el.setAttribute('rel','noopener noreferrer')}}return doc.body.innerHTML};
@@ -482,7 +745,15 @@ let spacesCloudSave=()=>{},spacesSettingsEnhancer=()=>{};
 let spacesUnlocked=false;
 save=function(){if(spacesUnlocked)spacesCloudSave()};
 const spacesRender16=render;
-render=function(){if(spacesUnlocked)spacesRender16()};
+render=function(){
+  if(!spacesUnlocked)return;
+  const hidden=hiddenSpaceFolders();
+  if(hidden.has(S.nav)||hidden.has(bget(S.nav)?.folder)){
+    S.nav='archive';selected='';full=false;
+  }
+  spacesRender16();
+  sizeEditorTitle($('.editor .titleinput'));
+};
 const spacesSidebar16=sidebar;
 sidebar=function(){let h=spacesSidebar16().replaceAll('Workspace','Spaces').replaceAll('MY WORKSPACE','MY SPACES').replaceAll('Search workspace','Search Spaces');return h.replace(/(<button class="logo"[^>]*>)w(<\/button>)/,'$1S$2')};
 exportData=function(){

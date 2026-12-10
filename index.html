@@ -434,8 +434,10 @@ for(let {card:c} of walkCards())c.body=safeHTML(c.body);
 richSave=function(){if(selected&&$('#rich')){cget(selected).body=safeHTML($('#rich').innerHTML);save()}};
 document.addEventListener('paste',e=>{if(!e.target.closest('#rich'))return;e.preventDefault();let html=e.clipboardData?.getData('text/html'),plain=e.clipboardData?.getData('text/plain')||'';document.execCommand('insertHTML',false,html?safeHTML(html):E(plain).replace(/\n/g,'<br>'));richSave()});
 let spacesCloudSave=()=>{},spacesSettingsEnhancer=()=>{};
-const spacesLocalSave16=save;
-save=function(){spacesLocalSave16();spacesCloudSave()};
+let spacesUnlocked=false;
+save=function(){if(spacesUnlocked)spacesCloudSave()};
+const spacesRender16=render;
+render=function(){if(spacesUnlocked)spacesRender16()};
 const spacesSidebar16=sidebar;
 sidebar=function(){let h=spacesSidebar16().replaceAll('Workspace','Spaces').replaceAll('MY WORKSPACE','MY SPACES').replaceAll('Search workspace','Search Spaces');return h.replace(/(<button class="logo"[^>]*>)w(<\/button>)/,'$1S$2')};
 exportData=function(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='spaces-backup.json';a.click();URL.revokeObjectURL(a.href)};
@@ -451,7 +453,15 @@ gcConnect=async function(){if(window.spacesConnectCalendar)return window.spacesC
 gcSetup=function(){closePop();let signed=window.spacesIdentity?.user;$('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal gcmodal" role="dialog" aria-label="Google Calendar"><div class="modalhead"><h2>Google Calendar</h2><div class="spacer"></div><button onclick="closePop()" aria-label="Close">${ico('x')}</button></div><p class="muted">${E(gcStatus())}</p>${signed?`<p>Calendar access is separate from signing in to Spaces. Spaces requests permission to list your calendars and read or edit events only when you connect this feature.</p><div class="gcactions"><button class="primary" ${gcLoading?'disabled':''} onclick="gcConnect()">${gcConnected()?'Reconnect':'Connect Google Calendar'}</button>${gcToken?'<button onclick="gcDisconnect()">Disconnect</button>':''}</div>`:'<p>Sign in to Spaces first, then connect Calendar from Settings.</p>'}${gcError?`<p role="alert" class="gcwarn">${E(gcError)}</p>`:''}${gcConnected()?`<section><h3>Calendars to display</h3>${gcCalendars.map((c,i)=>`<label class="gcalcheck"><input type="checkbox" data-gcindex="${i}" ${gcIsVisible(c)?'checked':''} onchange="gcToggle(+this.dataset.gcindex,this.checked)"><span class="gcdot" style="background:${gcColour(c.backgroundColor)}"></span><span>${E(c.summaryOverride||c.summary||'Calendar')}${gcWritable(c)?'':' · Read only'}</span></label>`).join('')||'<p class="muted">No calendars returned.</p>'}</section>`:''}</div></div>`};
 window.SpacesBridge={
   state:()=>JSON.parse(JSON.stringify(S,(k,v)=>k==='attachments'&&Array.isArray(v)?v.filter(a=>!a?.temporary):v)),
-  applyRemote:x=>{let data=validateWorkspace(JSON.parse(JSON.stringify(x)));S=data;normalizeCards();selected='';full=false;search='';spacesLocalSave16();render()},
+  applyRemote:x=>{S=validateWorkspace(JSON.parse(JSON.stringify(x)));normalizeCards();selected='';full=false;search='';render()},
+  resetAccount:()=>{
+    spacesUnlocked=false;
+    S={...structuredClone(init),folders:[],boards:[],cards:[],nav:'inbox'};
+    selected='';full=false;search='';undo=null;range=null;mobile=false;
+    picks.clear();sessionFiles.clear();gcEpoch++;gcToken='';gcExpiry=0;
+    gcEvents=[];gcCalendars=[];gcProjected.clear();gcRangeKey='';gcPending='';gcError='';
+  },
+  unlock:()=>{spacesUnlocked=true;document.querySelector('#app').inert=false;document.querySelector('#pop').inert=false;render()},
   setCloudSave:fn=>{spacesCloudSave=fn||(()=>{})},
   setSettingsEnhancer:fn=>{spacesSettingsEnhancer=fn||(()=>{})},
   notify,render,escape:E,card:id=>cget(id),commit,
@@ -459,17 +469,17 @@ window.SpacesBridge={
   clearCalendar:()=>{gcDisconnect()},
   showGate:(title,body,button='')=>{document.querySelector('.spaces-gate')?.remove();let g=document.createElement('div');g.className='spaces-gate';g.innerHTML=`<div class="spaces-gate-card"><div class="spaces-gate-logo">S</div><h1>${E(title)}</h1><p>${E(body)}</p>${button}</div>`;document.body.append(g)},
   clearGate:()=>document.querySelector('.spaces-gate')?.remove(),
-  lock:()=>{document.querySelector('#app')?.replaceChildren();closePop()}
+  lock:()=>{for(const selector of ['#app','#pop']){const el=document.querySelector(selector);el.inert=true;el.replaceChildren()}closePop()}
 };
 document.title='Spaces';
-render();
+SpacesBridge.resetAccount();
 SpacesBridge.lock();
 SpacesBridge.showGate('Spaces','Checking secure sign-in…');
 </script>
 <script type="module">
 import {firebaseConfig} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,reauthenticateWithPopup,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const B=window.SpacesBridge,T={calendar:'',drive:''};
 let auth,db,userRef,ready=false,remoteApply=false,saveTimer=0,lastJSON='',unsubscribe=()=>{};
@@ -478,11 +488,44 @@ const configured=firebaseConfig&&Object.values(firebaseConfig).every(v=>v&&!Stri
 function authError(e){let code=String(e?.code||'');if(code.includes('popup-closed'))return 'Sign-in was cancelled.';if(code.includes('popup-blocked'))return 'Your browser blocked the sign-in window. Allow pop-ups and try again.';if(code.includes('unauthorized-domain'))return 'This domain is not authorised in Firebase Authentication.';return e?.message||'Sign-in failed.'}
 function gate(message='Your tasks, notes and settings are private to your account.') {B.showGate('Spaces',message,'<button class="primary" id="spaces-signin">Continue with Google</button><p class="spaces-security-note">Calendar and Drive access are requested separately, only when you connect those features.</p>');document.querySelector('#spaces-signin').onclick=login}
 async function login(){try{let p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,p)}catch(e){gate(authError(e))}}
-async function scopedLogin(kind){if(!auth.currentUser){await login();if(!auth.currentUser)throw Error('Sign in first.')}let p=new GoogleAuthProvider();p.setCustomParameters({prompt:'consent',login_hint:auth.currentUser.email||''});if(kind==='calendar'){p.addScope('https://www.googleapis.com/auth/calendar.calendarlist.readonly');p.addScope('https://www.googleapis.com/auth/calendar.events')}else p.addScope('https://www.googleapis.com/auth/drive.file');let r=await signInWithPopup(auth,p),cred=GoogleAuthProvider.credentialFromResult(r);if(!cred?.accessToken)throw Error('Google did not return an access token.');T[kind]=cred.accessToken;return cred.accessToken}
+async function scopedLogin(kind){const user=auth.currentUser;if(!user)throw Error('Sign in first.');let p=new GoogleAuthProvider();p.setCustomParameters({prompt:'consent',login_hint:auth.currentUser.email||''});if(kind==='calendar'){p.addScope('https://www.googleapis.com/auth/calendar.calendarlist.readonly');p.addScope('https://www.googleapis.com/auth/calendar.events')}else p.addScope('https://www.googleapis.com/auth/drive.file');let r=await reauthenticateWithPopup(user,p),cred=GoogleAuthProvider.credentialFromResult(r);if(auth.currentUser?.uid!==user.uid||r.user.uid!==user.uid)throw Error('Reconnect using the same Google account.');if(!cred?.accessToken)throw Error('Google did not return an access token.');T[kind]=cred.accessToken;return cred.accessToken}
 function syncStatus(text){window.spacesIdentity.sync=text;spacesEnhanceSettings()}
 function serial(){return JSON.stringify(B.state())}
-function scheduleSave(){if(!ready||remoteApply||!userRef)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{let data=B.state(),json=JSON.stringify(data);if(json===lastJSON)return;try{await setDoc(userRef,{state:data,schemaVersion:16,updatedAt:serverTimestamp()});lastJSON=json;syncStatus('Synced')}catch(e){syncStatus('Sync error');B.notify('Cloud sync failed: '+e.message)}},700)}
-async function startSync(u){ready=false;unsubscribe();userRef=doc(db,'users',u.uid,'spaces','main');syncStatus('Connecting…');try{let first=await getDoc(userRef);if(first.exists()){let data=first.data()?.state;if(data){remoteApply=true;B.applyRemote(data);remoteApply=false;lastJSON=serial()}}else{let data=B.state();await setDoc(userRef,{state:data,schemaVersion:16,updatedAt:serverTimestamp()});lastJSON=JSON.stringify(data)}ready=true;syncStatus('Synced');unsubscribe=onSnapshot(userRef,{includeMetadataChanges:true},snap=>{if(!snap.exists()||snap.metadata.hasPendingWrites)return;let data=snap.data()?.state;if(!data)return;let json=JSON.stringify(data);if(json===lastJSON)return;remoteApply=true;try{B.applyRemote(data);lastJSON=serial()}finally{remoteApply=false}syncStatus(snap.metadata.fromCache?'Offline copy':'Synced')},e=>{ready=false;syncStatus('Permission denied');B.notify('Firestore sync unavailable: '+e.message)})}catch(e){ready=false;syncStatus(e.code==='permission-denied'?'Permission denied':'Sync error');B.notify('Firestore sync unavailable: '+e.message)}}
+function scheduleSave(){
+  if(!ready||remoteApply||!userRef)return;
+  const ref=userRef;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(ref!==userRef)return;
+    const data=B.state(),json=JSON.stringify(data);
+    if(json===lastJSON)return;
+    try{
+      await setDoc(ref,{state:data,schemaVersion:16,updatedAt:serverTimestamp()});
+      if(ref===userRef){lastJSON=json;syncStatus('Synced')}
+    }catch(e){if(ref===userRef){syncStatus('Sync error');B.notify('Cloud sync failed: '+e.message)}}
+  },700);
+}
+async function startSync(u){
+  const ref=doc(db,'users',u.uid,'spaces','main');
+  userRef=ref;
+  syncStatus('Connecting…');
+  try{
+    const first=await getDoc(ref);
+    if(ref!==userRef)return;
+    if(first.exists())B.applyRemote(first.data().state);
+    lastJSON=serial();
+    ready=true;
+    syncStatus('Synced');
+    unsubscribe=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+      if(ref!==userRef||!snap.exists()||snap.metadata.hasPendingWrites)return;
+      const data=snap.data()?.state;
+      if(!data||JSON.stringify(data)===lastJSON)return;
+      remoteApply=true;
+      try{B.applyRemote(data);lastJSON=serial()}catch{B.notify('Could not load synced Spaces data.')}finally{remoteApply=false}
+      syncStatus(snap.metadata.fromCache?'Offline copy':'Synced');
+    },e=>{if(ref===userRef){ready=false;syncStatus('Sync error');B.notify('Firestore sync unavailable: '+e.message)}});
+  }catch(e){if(ref===userRef){ready=false;syncStatus('Sync error');B.notify('Firestore sync unavailable: '+e.message)}}
+}
 function spacesEnhanceSettings(){let pane=document.querySelector('.settingspane');if(!pane)return;pane.querySelector('.spaces-security')?.remove();let u=window.spacesIdentity.user,s=document.createElement('section');s.className='spaces-security';s.innerHTML=`<h3>Account and sync</h3>${u?`<div class="settingsrow"><div class="spaces-account">${u.photoURL?`<img src="${B.escape(u.photoURL)}" alt="">`:''}<span>${B.escape(u.email||u.displayName||'Google account')}</span></div><button id="spaces-signout">Sign out</button></div><div class="settingsrow"><span class="spaces-status ${window.spacesIdentity.sync==='Synced'?'ok':'warn'}">${B.escape(window.spacesIdentity.sync)}</span><span>Firestore</span></div><div class="settingsrow"><span>${gcConnected()?'Connected':'Not connected'}</span><button id="spaces-calendar">${gcConnected()?'Reconnect':'Connect'} Calendar</button></div><div class="settingsrow"><span>${T.drive?'Connected for this session':'Not connected'}</span><button id="spaces-drive">${T.drive?'Reconnect':'Connect'} Drive</button></div><p class="spaces-security-note">Google access tokens are held in memory and expire. Attachments are stored in your private “Spaces Attachments” Drive folder, not Firebase Storage.</p>`:'<div class="settingsrow"><span>Not signed in</span><button id="spaces-login">Continue with Google</button></div>'}`;pane.insertBefore(s,pane.firstElementChild);s.querySelector('#spaces-login')?.addEventListener('click',login);s.querySelector('#spaces-signout')?.addEventListener('click',()=>signOut(auth));s.querySelector('#spaces-calendar')?.addEventListener('click',window.spacesConnectCalendar);s.querySelector('#spaces-drive')?.addEventListener('click',window.spacesConnectDrive)}
 B.setSettingsEnhancer(spacesEnhanceSettings);B.setCloudSave(scheduleSave);
 window.spacesConnectCalendar=async()=>{gcLoading=true;try{let token=await scopedLogin('calendar');await B.setCalendarToken(token);closePop();B.notify('Google Calendar connected')}catch(e){gcLoading=false;gcError=authError(e);gcSetup()}};
@@ -491,7 +534,26 @@ async function driveFetch(url,options={}){if(!T.drive&&!(await window.spacesConn
 async function driveFolder(){let q=encodeURIComponent("name='Spaces Attachments' and mimeType='application/vnd.google-apps.folder' and trashed=false"),r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)&pageSize=10`),x=await r.json();if(x.files?.[0])return x.files[0].id;r=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Spaces Attachments',mimeType:'application/vnd.google-apps.folder'})});return (await r.json()).id}
 async function uploadDrive(file,parent){let fields='id,name,mimeType,size,webViewLink,webContentLink,thumbnailLink,createdTime',meta={name:file.name,parents:[parent],appProperties:{spacesAttachment:'true'}};if(file.size<=5*1024*1024){let form=new FormData();form.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));form.append('file',file);let r=await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=${fields}`,{method:'POST',body:form});return r.json()}let start=await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=${fields}`,{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)},body:JSON.stringify(meta)}),url=start.headers.get('Location');if(!url)throw Error('Google Drive did not start the upload.');let done=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+T.drive,'Content-Type':file.type||'application/octet-stream'},body:file});if(!done.ok)throw Error(`Google Drive upload failed (${done.status}).`);return done.json()}
 window.spacesUploadFiles=async(cardId,files)=>{if(!files.length)return;try{let parent=await driveFolder(),card=B.card(cardId);for(let file of files){B.notify('Uploading '+file.name+'…');let x=await uploadDrive(file,parent);card.attachments.push({name:x.name||file.name,size:Number(x.size||file.size),mimeType:x.mimeType||file.type,driveFileId:x.id,webViewLink:x.webViewLink||`https://drive.google.com/file/d/${encodeURIComponent(x.id)}/view`,thumbnailLink:x.thumbnailLink||'',createdTime:x.createdTime||new Date().toISOString()});B.commit()}B.notify(files.length===1?'Attachment uploaded to Drive':`${files.length} attachments uploaded to Drive`)}catch(e){B.notify(e.message)}};
-window.spacesPreviewDrive=a=>{let safe=encodeURIComponent(a.driveFileId);closePop();document.querySelector('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal drivepreview" role="dialog" aria-label="Drive preview"><div class="modalhead"><strong>${B.escape(a.name)}</strong><div class="spacer"></div><button onclick="window.open('${B.escape(a.webViewLink||`https://drive.google.com/file/d/${safe}/view`)}','_blank','noopener,noreferrer')">Open in Drive</button><button onclick="closePop()" aria-label="Close">×</button></div><iframe src="https://drive.google.com/file/d/${safe}/preview" title="${B.escape(a.name)}" referrerpolicy="no-referrer"></iframe></div></div>`};
+window.spacesPreviewDrive=a=>{let safe=encodeURIComponent(a.driveFileId);closePop();document.querySelector('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal drivepreview" role="dialog" aria-label="Drive preview"><div class="modalhead"><strong>${B.escape(a.name)}</strong><div class="spacer"></div><button onclick="window.open('https://drive.google.com/file/d/${safe}/view','_blank','noopener,noreferrer')">Open in Drive</button><button onclick="closePop()" aria-label="Close">×</button></div><iframe src="https://drive.google.com/file/d/${safe}/preview" title="${B.escape(a.name)}" referrerpolicy="no-referrer"></iframe></div></div>`};
 window.spacesDownloadDrive=async a=>{try{let r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(a.driveFileId)}?alt=media`),blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=a.name||'attachment';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){B.notify(e.message)}};
-if(!configured){window.spacesIdentity.sync='Setup required';B.showGate('Spaces setup required','Add your Firebase web configuration to firebase-config.js before hosting this app. No credential has been invented or embedded.','<p class="spaces-security-note">See SETUP.md in the deployment folder.</p>')}else{window.spacesIdentity.configured=true;let app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);await setPersistence(auth,browserLocalPersistence);onAuthStateChanged(auth,async u=>{ready=false;unsubscribe();userRef=null;T.calendar='';T.drive='';gcToken='';gcExpiry=0;window.spacesIdentity.user=u;window.spacesIdentity.drive=false;if(!u){window.spacesIdentity.sync='Signed out';B.lock();gate();return}B.clearGate();B.render();await startSync(u)})}
+if(!configured){window.spacesIdentity.sync='Setup required';B.showGate('Spaces setup required','Add your Firebase web configuration to firebase-config.js before hosting this app. No credential has been invented or embedded.','<p class="spaces-security-note">See SETUP.md in the deployment folder.</p>')}else{
+  window.spacesIdentity.configured=true;
+  const app=initializeApp(firebaseConfig);
+  auth=getAuth(app);
+  db=getFirestore(app);
+  await setPersistence(auth,browserLocalPersistence);
+  onAuthStateChanged(auth,async u=>{
+    if(u?.uid===window.spacesIdentity.user?.uid && userRef)return;
+    ready=false;clearTimeout(saveTimer);unsubscribe();userRef=null;lastJSON='';
+    T.calendar='';T.drive='';
+    B.lock();B.resetAccount();
+    window.spacesIdentity.user=u;
+    window.spacesIdentity.drive=false;
+    if(!u){window.spacesIdentity.sync='Signed out';gate();return}
+    B.showGate('Spaces','Loading your private data…');
+    await startSync(u);
+    if(auth.currentUser?.uid!==u.uid)return;
+    B.clearGate();B.unlock();
+  });
+}
 </script></body></html>

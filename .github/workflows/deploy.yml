@@ -45,6 +45,10 @@ jobs:
           fs.mkdirSync('_site', { recursive: true });
           fs.writeFileSync('_site/index.html', html);
           fs.writeFileSync('_site/firebase-config.js', 'export const firebaseConfig = ' + JSON.stringify(config) + ';\n');
+          for (const asset of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']) {
+            if (!fs.existsSync(asset)) throw new Error('Upload ' + asset + ' beside index.html before publishing.');
+            fs.copyFileSync(asset, '_site/' + asset);
+          }
           NODE
       - name: Upload the site package
         uses: actions/upload-pages-artifact@v5.0.0

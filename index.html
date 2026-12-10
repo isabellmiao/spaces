@@ -98,6 +98,40 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,[
 @media(max-width:760px){.mainhead{padding:12px 14px 12px;min-height:62px}.mainhead h1,.mainhead .navheader+h1{font-size:24px!important}.side.mobileopen .nav{height:36px;min-height:36px;gap:10px}.side.mobileopen .nav span:last-child:not(.ico):not(.railbadge12){line-height:18px}}
 
 .spaces-gate{position:fixed;inset:0;z-index:100;background:#f8f6fa;display:grid;place-items:center;padding:20px}.spaces-gate-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 70px #2921311a;padding:28px}.spaces-gate-logo{width:42px;height:42px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;margin-bottom:18px}.spaces-gate h1{font-size:26px;margin-bottom:9px}.spaces-gate p{line-height:1.55;margin:8px 0;color:var(--muted)}.spaces-gate .primary{width:100%;margin-top:14px;padding:11px}.spaces-account{display:flex;align-items:center;gap:9px;min-width:0}.spaces-account img{width:30px;height:30px;border-radius:50%}.spaces-account span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spaces-status{display:inline-flex;align-items:center;gap:6px}.spaces-status:before{content:'';width:7px;height:7px;border-radius:50%;background:#aaa}.spaces-status.ok:before{background:#4d9b68}.spaces-status.warn:before{background:#c49345}.spaces-security-note{font-size:12px;line-height:1.45;margin-top:8px}.drivepreview{width:min(900px,92vw);height:min(75vh,760px);padding:0;overflow:hidden}.drivepreview iframe{width:100%;height:calc(100% - 52px);border:0}.drivepreview .modalhead{height:52px;padding:0 15px;margin:0;border-bottom:1px solid var(--line)}.attachmentrow .drivebadge{font-size:10px;color:var(--muted);flex:none}
+.settingspane .spaces-security{border-top:0;padding-top:0}
+.spaces-security .integration-heading{margin:20px 0 8px}
+.integration-list,.integration-choices{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.integration-row,.integration-choice{display:flex;align-items:center;gap:10px;padding:10px 12px;min-width:0}
+.integration-row+.integration-row,.integration-choice+.integration-choice{border-top:1px solid var(--line)}
+.account-row{background:var(--side);border-radius:10px;margin-top:8px}
+.integration-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:var(--tint);color:var(--accent-ink,var(--accent));overflow:hidden}
+.integration-icon svg{width:17px;height:17px}
+.integration-icon img{width:100%;height:100%;object-fit:cover}
+.integration-label{flex:1;min-width:0;display:grid;gap:3px}
+.integration-label strong{font-size:13px;overflow-wrap:anywhere}
+.integration-label small{font-size:11px}
+.integration-connected{color:#276347}
+.integration-connected::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.integration-button{border:1px solid var(--line);background:white;white-space:nowrap;font-weight:550;font-size:12px;min-height:32px}
+.integration-dialog{width:440px}
+.integration-dialog .modalhead{gap:9px;margin-bottom:17px}
+.integration-dialog .iconbtn{flex:none}
+.integration-dialog h3{margin:2px 0 8px;font-size:12px}
+.integration-copy,.import-detail,.import-backup p{color:var(--muted);line-height:1.5}
+.integration-choices{max-height:36vh;overflow:auto}
+.integration-choices>p{padding:12px}
+.integration-choice{cursor:pointer}
+.integration-choice:hover{background:var(--side)}
+.integration-choice>span:last-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.integration-choice small{flex:none}
+.integration-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:18px}
+.integration-disconnect{margin-right:auto;color:#943d36;font-size:12px}
+.integration-error{margin-top:12px;padding:9px 11px;background:#fff1ef;color:#873831;border-radius:7px;line-height:1.4}
+.import-summary{line-height:1.5}
+.import-detail{margin-top:8px}
+.import-backup{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin:16px 0 8px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--side)}
+.import-backup p{margin-top:3px;font-size:12px}
+.import-review .actions{gap:8px;flex-wrap:wrap;margin-top:16px}
 </style></head><body><div id="app"></div><div id="pop"></div><div id="toast" class="toast hidden" role="status"></div><script>
 const $=s=>document.querySelector(s), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const id=()=>Math.random().toString(36).slice(2,10);const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const rel=n=>{let d=new Date();d.setDate(d.getDate()+n);return day(d)};const dateLabel=x=>x?x===day()?'Today':new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
 const init={folders:[{id:'personal',name:'Personal',icon:'🌿',goal:'',milestone:'',links:'',open:true},{id:'work',name:'Work & projects',icon:'◈',goal:'Create a clearer, more useful website experience.',milestone:'Review project scope',links:'https://example.com',open:true},{id:'coffee',name:'Coffee',icon:'☕',goal:'',milestone:'',links:'',open:false}],boards:[{id:'travel',folder:'personal',name:'Japan trip',icon:'✈',view:'List',columns:[{id:'ideas',name:'Ideas',color:'#9a88bd',mode:'none',sections:[]},{id:'book',name:'Bookings',color:'#7fa893',mode:'none',sections:[]}]},{id:'website',folder:'work',name:'Website revamp',icon:'▤',view:'List',columns:[{id:'features',name:'Features',color:'#a28bc5',mode:'manual',sections:['Important notes','Current focus','Later']},{id:'roadmap',name:'Roadmap',color:'#79a890',mode:'none',sections:[]},{id:'delivery',name:'Delivery',color:'#ceaa75',mode:'none',sections:[]}]},{id:'brew',folder:'coffee',name:'Brewing notes',icon:'☷',view:'List',columns:[{id:'recipes',name:'Recipes',color:'#b99381',mode:'none',sections:[]}]}],cards:[],accent:'#8067b2',nav:'website',rail:false};
@@ -270,7 +304,7 @@ function csvParse(t){let out=[],r=[],v='',q=false;for(let i=0;i<t.length;i++){le
 function csvWorkspace(t){let rows=csvParse(t.replace(/^\uFEFF/,''));let norm=x=>x.trim().toLowerCase().replace(/[^a-z0-9]/g,'');let head=rows.findIndex(r=>r.some(x=>['title','taskname','name'].includes(norm(x)))&&r.length>1);if(head<0)throw Error('No supported title column found');let h=rows[head].map(norm),get=(r,...names)=>{let i=names.map(x=>h.indexOf(x)).find(x=>x>=0);return i===undefined?'':(r[i]||'').trim()};let state={...JSON.parse(JSON.stringify(init)),folders:[],boards:[],cards:[],nav:'inbox',rail:false,accent:S.accent};let byOld=new Map(),parents=[];let hasColumns=h.includes('columnname');for(let r of rows.slice(head+1)){let title=get(r,'title','taskname','name');if(!title)continue;let folder=get(r,'foldername','folder'),list=get(r,'listname','list','projectname','project');let f;if(list&&list.toLowerCase()!=='inbox'||folder){let n=folder||'Imported';f=state.folders.find(x=>x.importName===n);if(!f){let em=splitEmoji(n);f={id:id(),name:em.name,emoji:em.emoji,importName:n,open:true,links:[]};state.folders.push(f)}}let b,col;if(list&&list.toLowerCase()!=='inbox'){b=state.boards.find(x=>x.importName===list&&x.folder===f.id);if(!b){let em=splitEmoji(list),v=get(r,'viewmode').toLowerCase();b={id:id(),folder:f.id,name:em.name,emoji:em.emoji,importName:list,view:v.includes('kanban')?'Kanban':'List',columns:[]};state.boards.push(b)}let name=get(r,'columnname','sectionname','section')||'General',order=get(r,'columnorder');col=b.columns.find(x=>x.name===name);if(!col){col={id:id(),name,color:'transparent',mode:'none',sections:[],importOrder:order===''?null:Number(order)};b.columns.push(col)}}let type=/note/i.test(get(r,'kind','type'))?'Note':'Task',status=get(r,'status','completed'),done=/^(1|2|completed|true|done|archived)$/i.test(status),dueRaw=get(r,'duedate','enddate')||get(r,'startdate'),due=dueRaw.match(/^\d{4}-\d{2}-\d{2}/)?.[0]||'',priority=get(r,'priority'),p=({'0':'None','1':'Low','3':'Medium','5':'High'})[priority]||(['None','Low','Medium','High','Urgent'].find(x=>x.toLowerCase()===priority.toLowerCase())||'None');let raw=get(r,'content','description','notes');let c=seed(title,type,b?.id||'',col?.id||'',{folder:!b&&f?f.id:'',body:markdownBody(raw),tags:get(r,'tags'),due:type==='Task'?due:'',priority:p,done:type==='Task'&&done,archived:/^(2|archived)$/i.test(status),status:done?'Completed':'Not started',repeat:get(r,'repeat','repeatflag','recurrence'),reminder:get(r,'reminder'),importOrder:get(r,'order')===''?null:Number(get(r,'order')),sourceContent:raw});state.cards.push(c);let old=get(r,'taskid','id');if(old)byOld.set(old,c);parents.push([c,get(r,'parentid','parenttaskid')])}let cmp=(a,b)=>(a.importOrder??Infinity)-(b.importOrder??Infinity);for(let b of state.boards)b.columns.sort(cmp);state.cards.sort(cmp);let pm=new Map(parents.map(([c,p])=>[c,byOld.get(p)]));for(let [c,p] of parents){let par=byOld.get(p);if(!par||par===c)continue;let cur=par,seen=new Set([c]),cycle=false;while(cur){if(seen.has(cur)){cycle=true;break}seen.add(cur);cur=pm.get(cur)}if(!cycle){par.sub.push(c);state.cards=state.cards.filter(x=>x!==c)}}for(let [c] of parents)c.sub.sort(cmp);if(!state.cards.length)throw Error('No importable tasks found');state.importInfo={columns:state.boards.reduce((n,b)=>n+b.columns.length,0),hasColumns};return state}
 function safeHTML(raw){let doc=new DOMParser().parseFromString(String(raw||''),'text/html');doc.querySelectorAll('script,style,iframe,object,embed,svg,math,form,link,meta,base').forEach(x=>x.remove());for(let el of doc.body.querySelectorAll('*')){for(let a of [...el.attributes]){if(/^on/i.test(a.name)||['srcdoc','srcset','id','name','formaction'].includes(a.name)||(['href','src'].includes(a.name)&&!(/^(https?:|data:image\/(png|jpeg|gif|webp);base64,|#)/i.test(a.value))))el.removeAttribute(a.name);if(a.name==='style'&&/url\s*\(|expression|@import/i.test(a.value))el.removeAttribute('style')}}return doc.body.innerHTML}
 function validateWorkspace(x){if(!x||!Array.isArray(x.folders)||!Array.isArray(x.boards)||!Array.isArray(x.cards))throw Error('Expected a Workspace JSON backup');let ids=new Set();function ident(o){if(!o||typeof o.id!=='string'||!/^[\w-]+$/.test(o.id)||ids.has(o.id))throw Error('Invalid or duplicate record ID');ids.add(o.id)}for(let f of x.folders){ident(f);if(typeof f.name!=='string')throw Error('Invalid folder name');if(f.blocks){if(!Array.isArray(f.blocks))throw Error('Invalid homepage blocks');for(let b of f.blocks){ident(b);if(!['header','text','quote','link','links','table','tasks','notes','boards'].includes(b.kind))throw Error('Invalid block type')}}}for(let b of x.boards){ident(b);if(typeof b.name!=='string'||!Array.isArray(b.columns)||!x.folders.some(f=>f.id===b.folder))throw Error('Invalid board');for(let c of b.columns){ident(c);if(typeof c.name!=='string'||!Array.isArray(c.sections))throw Error('Invalid column');if(!/^#[0-9a-f]{6}$/i.test(c.color)&&c.color!=='transparent')c.color='transparent'}}function walk(a,d=0){if(d>50)throw Error('Too many subtask levels');for(let c of a){ident(c);if(typeof c.title!=='string'||!['Task','Note'].includes(c.type)||c.sub&&!Array.isArray(c.sub))throw Error('Invalid task or note');c.body=safeHTML(c.body);if(c.sub)walk(c.sub,d+1);if(c.attachments&&!Array.isArray(c.attachments))throw Error('Invalid attachments');for(let k of ['board','folder','col'])if(c[k]&&!/^[\w-]+$/.test(c[k]))throw Error('Invalid destination')}}walk(x.cards);if(!/^#[0-9a-f]{6}$/i.test(x.accent))x.accent=S.accent;if(!['inbox','all','today','calendar','archive','trash'].includes(x.nav)&&!x.folders.some(f=>f.id===x.nav)&&!x.boards.some(b=>b.id===x.nav))x.nav='inbox';return x}
-async function readImport(input){let file=input.files?.[0];if(!file)return;try{let raw=await file.text(),csv=/\.csv$/i.test(file.name),data=csv?csvWorkspace(raw):JSON.parse(raw);data=validateWorkspace(data);let count=0;let n=a=>a.forEach(c=>{count++;n(c.sub||[])});n(data.cards);dialog('Review import',`<p><strong>${count}</strong> tasks and notes, <strong>${data.folders.length}</strong> folders and <strong>${data.boards.length}</strong> boards${csv?`, <strong>${data.importInfo.columns}</strong> columns`:''}.</p>${csv&&!data.importInfo.hasColumns?'<p class="muted">No Column Name field found. Original sections cannot be reconstructed from this export.</p>':''}<p class="muted" style="margin-top:12px">${csv?'CSV import creates a new workspace from recognised columns. Attachments, reminders and some metadata may not transfer.':'This restores the contents of a Workspace JSON backup.'} Import will replace the current workspace. Export a backup first.</p><div class="settingsactions"><button type="button" onclick="exportData()">Export current data</button></div>`,()=>{snapshot();S=data;selected='';full=false;search='';filing=false;closePop();commit('Import completed')},'Replace workspace')}catch(e){notify('Import failed: '+e.message);input.value=''}}
+async function readImport(input){let file=input.files?.[0];if(!file)return;try{let raw=await file.text(),csv=/\.csv$/i.test(file.name),data=csv?csvWorkspace(raw):JSON.parse(raw);data=validateWorkspace(data);let count=0;let n=a=>a.forEach(c=>{count++;n(c.sub||[])});n(data.cards);dialog('Review import',`<p class="import-summary"><strong>${count}</strong> tasks and notes, <strong>${data.folders.length}</strong> folders and <strong>${data.boards.length}</strong> boards${csv?`, <strong>${data.importInfo.columns}</strong> columns`:''}.</p>${csv&&!data.importInfo.hasColumns?'<p class="muted">No Column Name field found. Original sections cannot be reconstructed from this export.</p>':''}<p class="import-detail">${csv?'CSV may omit attachments, reminders and some other details.':'This restores a Spaces JSON backup.'}</p><div class="import-backup"><div><strong>Back up before replacing</strong><p>This import replaces your current Spaces data.</p></div><button type="button" class="integration-button" onclick="exportData()">Export current data</button></div>`,()=>{snapshot();S=data;selected='';full=false;search='';filing=false;closePop();commit('Import loaded. Saving changes…')},'Replace workspace');$('#pop .modal')?.classList.add('import-review')}catch(e){notify('Import failed: '+e.message);input.value=''}}
 
 
 // v0.8: document-like homepage, import fidelity and mobile interactions.
@@ -366,7 +400,6 @@ const gcOldCalendar=calendar;calendar=function(a){let isGlobal=S.nav==='calendar
 const gcOldAgenda=agendaRow;agendaRow=function(c){return c.gc?`<div class="gcagenda">${gcRenderEvent(c,'agendaevent')}<span class="muted">${E(c.calendar)}</span></div>`:gcOldAgenda(c)};
 function gcEventDialog(key='',date=day(),time=''){let record=gcProjected.get(key),c=record?.c,e=record?.e;let writable=e?gcWritable(c):gcCalendars.some(gcWritable);if(!gcConnected()){gcSetup();return}let all=e?!!e.start.date:!time;let start=e?new Date(all?e.start.date+'T00:00:00':e.start.dateTime):new Date(date+'T'+(time||'09:00')+':00');let end=e?new Date(all?e.end.date+'T00:00:00':e.end.dateTime):new Date(+start+3600000);if(all){if(!e)end=new Date(+start+86400000);end.setDate(end.getDate()-1)}let fields=`<div class="gceventform"><label>Calendar<select name="cal" ${e?'disabled':''}>${(e?[c]:gcCalendars.filter(gcWritable)).map((x,i)=>`<option value="${E(x.id)}" ${x.primary?'selected':''}>${E(x.summaryOverride||x.summary)}</option>`).join('')}</select></label><label>Title<input name="title" value="${E(e?.summary||'')}" required></label><label class="gcalcheck"><input type="checkbox" name="all" ${all?'checked':''} onchange="this.form.classList.toggle('gcall',this.checked)">All day</label><div class="gcdatepair"><label>Start date<input type="date" name="sd" required value="${day(start)}"></label><label class="gctime">Start time<input type="time" name="st" value="${gcClock(start)}"></label><label>End date<input type="date" name="ed" required value="${day(end)}"></label><label class="gctime">End time<input type="time" name="et" value="${gcClock(end)}"></label></div><label>Location<input name="loc" value="${E(e?.location||'')}"></label><label>Description<textarea name="desc">${E(e?.description||'')}</textarea></label>${e?.recurringEventId?'<p class="muted">Changes apply to this occurrence only.</p>':''}${e?.attendees?.length?'<p class="muted">Changes to events with guests may notify them.</p>':''}<p class="muted gcformerror" role="alert"></p></div>`;dialog(e?'Google Calendar event':'New Google Calendar event',fields,async f=>{if(!writable)return;let v=n=>f.elements[n].value, all=f.elements.all.checked;let sd=v('sd'),ed=v('ed');let a=new Date(sd+'T'+(all?'00:00':v('st'))+':00'),b=new Date(ed+'T'+(all?'00:00':v('et'))+':00');if(all)b.setDate(b.getDate()+1);let err=f.querySelector('.gcformerror');if(!Number.isFinite(+a)||!Number.isFinite(+b)||b<=a){err.textContent='End must be after start.';return}let body={summary:v('title').trim(),location:v('loc'),description:v('desc'),start:all?{date:sd}:{dateTime:a.toISOString()},end:all?{date:day(b)}:{dateTime:b.toISOString()}};if(!body.summary)return;let btn=f.querySelector('[type=submit]');btn.disabled=true;try{await gcApi('/calendars/'+encodeURIComponent(e?c.id:v('cal'))+'/events'+(e?'/'+encodeURIComponent(e.id):''),{sendUpdates:'all'},e?'PATCH':'POST',body);closePop();gcRangeKey='';await gcRefresh(true);notify(e?'Event updated':'Event created')}catch(x){err.textContent=x.message;btn.disabled=false}},e?'Save event':'Create event');let form=$('#pop form');form.classList.toggle('gcall',all);if(!writable){form.querySelectorAll('input,textarea,select,[type=submit]').forEach(x=>x.disabled=true);form.querySelector('.gcformerror').textContent='Read-only calendar.'}else if(e){let del=document.createElement('button');del.type='button';del.textContent='Delete event';del.className='dangeraction';del.onclick=()=>dialog('Delete Google event',`<p>Delete ${E(e.summary||'this event')} from Google Calendar?${e.attendees?.length?' Guests may be notified.':''}</p>`,async f=>{try{await gcApi('/calendars/'+encodeURIComponent(c.id)+'/events/'+encodeURIComponent(e.id),{sendUpdates:'all'},'DELETE');closePop();gcRangeKey='';await gcRefresh(true);notify('Event deleted')}catch(x){notify(x.message)}},'Delete event');form.querySelector('.actions').prepend(del)}}
 const oldCreate12=calendarCreate;calendarCreate=function(d,t){if(S.nav==='calendar'&&gcConnected()&&gcCalendars.some(gcWritable)){dialog('Add to calendar',`<p>${E(dateLabel(d))}${t?' · '+E(t):''}</p><div class="gcactions"><button type="button" onclick="oldCreate12('${d}','${t}')">Workspace task</button><button type="button" onclick="gcEventDialog('','${d}','${t}')">Google Calendar event</button></div>`,()=>oldCreate12(d,t),'Add task');return}oldCreate12(d,t)};
-const gcSettingsBefore=settings;settings=function(){gcSettingsBefore();let p=$('.settingspane');if(p){let s=document.createElement('section');s.innerHTML=`<h3>Google Calendar</h3><div class="settingsrow"><span>${E(gcStatus())}</span><button onclick="gcSetup()">${gcConnected()?'Manage calendars':'Connect'}</button></div>`;p.insertBefore(s,p.querySelectorAll('section')[1]||null)}};
 // Google events are separate from saved local tasks. Drag rescheduling shifts both start and end.
 document.addEventListener('dragstart',ev=>{let x=ev.target.closest('[data-gcevent]');if(!x)return;gcDrag=x.dataset.gcevent;ev.dataTransfer.setData('application/x-workspace-google',gcDrag);ev.dataTransfer.effectAllowed='move'});
 document.addEventListener('dragend',()=>gcDrag='');
@@ -440,7 +473,16 @@ const spacesRender16=render;
 render=function(){if(spacesUnlocked)spacesRender16()};
 const spacesSidebar16=sidebar;
 sidebar=function(){let h=spacesSidebar16().replaceAll('Workspace','Spaces').replaceAll('MY WORKSPACE','MY SPACES').replaceAll('Search workspace','Search Spaces');return h.replace(/(<button class="logo"[^>]*>)w(<\/button>)/,'$1S$2')};
-exportData=function(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='spaces-backup.json';a.click();URL.revokeObjectURL(a.href)};
+exportData=function(){
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  link.href=url;
+  link.download='spaces-backup.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 const spacesSettings16=settings;
 settings=function(){spacesSettings16();spacesSettingsEnhancer()};
 const spacesAttachmentRow16=attachmentRow;
@@ -450,7 +492,30 @@ attach=async function(i,el){if(window.spacesUploadFiles)return window.spacesUplo
 retrieveAttachment=async function(i,j){let a=cget(i)?.attachments?.[j];if(a?.driveFileId&&window.spacesPreviewDrive)return window.spacesPreviewDrive(a);return spacesRetrieveLocal16(i,j)};
 window.downloadDriveAttachment=async function(i,j){let a=cget(i)?.attachments?.[j];if(a?.driveFileId&&window.spacesDownloadDrive)return window.spacesDownloadDrive(a)};
 gcConnect=async function(){if(window.spacesConnectCalendar)return window.spacesConnectCalendar();gcError='Firebase is not configured.';gcSetup()};
-gcSetup=function(){closePop();let signed=window.spacesIdentity?.user;$('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal gcmodal" role="dialog" aria-label="Google Calendar"><div class="modalhead"><h2>Google Calendar</h2><div class="spacer"></div><button onclick="closePop()" aria-label="Close">${ico('x')}</button></div><p class="muted">${E(gcStatus())}</p>${signed?`<p>Calendar access is separate from signing in to Spaces. Spaces requests permission to list your calendars and read or edit events only when you connect this feature.</p><div class="gcactions"><button class="primary" ${gcLoading?'disabled':''} onclick="gcConnect()">${gcConnected()?'Reconnect':'Connect Google Calendar'}</button>${gcToken?'<button onclick="gcDisconnect()">Disconnect</button>':''}</div>`:'<p>Sign in to Spaces first, then connect Calendar from Settings.</p>'}${gcError?`<p role="alert" class="gcwarn">${E(gcError)}</p>`:''}${gcConnected()?`<section><h3>Calendars to display</h3>${gcCalendars.map((c,i)=>`<label class="gcalcheck"><input type="checkbox" data-gcindex="${i}" ${gcIsVisible(c)?'checked':''} onchange="gcToggle(+this.dataset.gcindex,this.checked)"><span class="gcdot" style="background:${gcColour(c.backgroundColor)}"></span><span>${E(c.summaryOverride||c.summary||'Calendar')}${gcWritable(c)?'':' · Read only'}</span></label>`).join('')||'<p class="muted">No calendars returned.</p>'}</section>`:''}</div></div>`};
+gcSetup=function(){
+  closePop();
+  const connected=gcConnected(), signed=!!window.spacesIdentity?.user;
+  const calendars=gcCalendars.map((calendar,i)=>`<label class="integration-choice">
+    <input type="checkbox" ${gcIsVisible(calendar)?'checked':''} onchange="gcToggle(${i},this.checked)">
+    <span class="gcdot" style="background:${gcColour(calendar.backgroundColor)}"></span>
+    <span>${E(calendar.summaryOverride||calendar.summary||'Calendar')}</span>
+    ${gcWritable(calendar)?'':'<small>Read only</small>'}
+  </label>`).join('');
+  $('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal integration-dialog" role="dialog" aria-modal="true" aria-labelledby="calendar-connection-title">
+    <div class="modalhead">
+      <span class="integration-icon">${ico('calendar')}</span>
+      <h2 id="calendar-connection-title">Google Calendar</h2><span class="spacer"></span>
+      <button type="button" class="iconbtn" onclick="closePop()" aria-label="Close">${ico('x')}</button>
+    </div>
+    ${connected?`<h3>Calendars to show</h3><div class="integration-choices">${calendars||'<p class="muted">Google returned no calendars.</p>'}</div>`:
+      `<p class="integration-copy">${signed?'See your Google events in Spaces and edit events on calendars where you have permission.':'Sign in to Spaces to connect your calendar.'}</p>`}
+    ${gcError?`<p role="alert" class="integration-error">${E(gcError)}</p>`:''}
+    ${signed?`<div class="integration-footer">
+      ${gcToken?'<button type="button" class="integration-disconnect" onclick="gcDisconnect()">Disconnect</button>':''}
+      <button type="button" class="${connected?'integration-button':'primary'}" onclick="gcConnect()" ${gcLoading?'disabled':''}>${gcLoading?'Connecting…':connected?'Reconnect':'Connect Google Calendar'}</button>
+    </div>`:''}
+  </div></div>`;
+};
 window.SpacesBridge={
   state:()=>JSON.parse(JSON.stringify(S,(k,v)=>k==='attachments'&&Array.isArray(v)?v.filter(a=>!a?.temporary):v)),
   applyRemote:x=>{S=validateWorkspace(JSON.parse(JSON.stringify(x)));normalizeCards();selected='';full=false;search='';render()},
@@ -480,9 +545,9 @@ SpacesBridge.showGate('Spaces','Checking secure sign-in…');
 import {firebaseConfig} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,reauthenticateWithPopup,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {getFirestore,doc,onSnapshot,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const B=window.SpacesBridge,T={calendar:'',drive:''};
-let auth,db,userRef,ready=false,remoteApply=false,saveTimer=0,lastJSON='',unsubscribe=()=>{};
+let auth,db,syncSession,unsubscribe=()=>{};
 window.spacesIdentity={configured:false,user:null,sync:'Not configured',drive:false};
 const configured=firebaseConfig&&Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith('REPLACE_'));
 function authError(e){let code=String(e?.code||'');if(code.includes('popup-closed'))return 'Sign-in was cancelled.';if(code.includes('popup-blocked'))return 'Your browser blocked the sign-in window. Allow pop-ups and try again.';if(code.includes('unauthorized-domain'))return 'This domain is not authorised in Firebase Authentication.';return e?.message||'Sign-in failed.'}
@@ -491,44 +556,166 @@ async function login(){try{let p=new GoogleAuthProvider();p.setCustomParameters(
 async function scopedLogin(kind){const user=auth.currentUser;if(!user)throw Error('Sign in first.');let p=new GoogleAuthProvider();p.setCustomParameters({prompt:'consent',login_hint:auth.currentUser.email||''});if(kind==='calendar'){p.addScope('https://www.googleapis.com/auth/calendar.calendarlist.readonly');p.addScope('https://www.googleapis.com/auth/calendar.events')}else p.addScope('https://www.googleapis.com/auth/drive.file');let r=await reauthenticateWithPopup(user,p),cred=GoogleAuthProvider.credentialFromResult(r);if(auth.currentUser?.uid!==user.uid||r.user.uid!==user.uid)throw Error('Reconnect using the same Google account.');if(!cred?.accessToken)throw Error('Google did not return an access token.');T[kind]=cred.accessToken;return cred.accessToken}
 function syncStatus(text){window.spacesIdentity.sync=text;spacesEnhanceSettings()}
 function serial(){return JSON.stringify(B.state())}
+const partSize=180000, maxParts=40, maxSyncBytes=6*1024*1024;
+const revisionOf=record=>record?.revision??record?.updatedAt?.valueOf()??null;
+const partRef=(ref,i)=>doc(ref,'chunks',String(i));
+function splitSnapshot(json){
+  if(new TextEncoder().encode(json).length>maxSyncBytes)throw Error('This backup is too large to sync. Export your current data before leaving.');
+  const parts=[];
+  for(let start=0,end;start<json.length;start=end){
+    end=Math.min(start+partSize,json.length);
+    if(end<json.length && /[\uD800-\uDBFF]/.test(json[end-1]))end--;
+    parts.push(json.slice(start,end));
+  }
+  return parts;
+}
+async function readSnapshot(ref){
+  return runTransaction(db,async transaction=>{
+    const record=(await transaction.get(ref)).data();
+    if(!record)return {revision:null,state:null};
+    const revision=revisionOf(record);
+    if(record.schemaVersion===16)return {revision,state:record.state};
+    if(record.schemaVersion!==17||!Number.isInteger(record.parts)||record.parts<1||record.parts>maxParts){
+      throw Error('This Spaces backup format could not be read.');
+    }
+    const parts=await Promise.all(Array.from({length:record.parts},(_,i)=>transaction.get(partRef(ref,i))));
+    return {revision,state:JSON.parse(parts.map(part=>{
+      const data=part.data();
+      if(data?.revision!==revision||typeof data?.json!=='string')throw Error('The synced backup is incomplete.');
+      return data.json;
+    }).join(''))};
+  });
+}
+async function writeSnapshot(session,json){
+  const parts=splitSnapshot(json),revision=crypto.randomUUID();
+  await runTransaction(db,async transaction=>{
+    const previous=(await transaction.get(session.ref)).data();
+    if(revisionOf(previous)!==session.revision)throw Error('Spaces changed on another device. Export your current data before refreshing.');
+    const oldCount=previous?.schemaVersion===17?previous.parts:0;
+    parts.forEach((json,i)=>transaction.set(partRef(session.ref,i),{revision,json}));
+    for(let i=parts.length;i<oldCount;i++)transaction.delete(partRef(session.ref,i));
+    transaction.set(session.ref,{schemaVersion:17,revision,parts:parts.length,updatedAt:serverTimestamp()});
+  });
+  return revision;
+}
 function scheduleSave(){
-  if(!ready||remoteApply||!userRef)return;
-  const ref=userRef;
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
-    if(ref!==userRef)return;
-    const data=B.state(),json=JSON.stringify(data);
-    if(json===lastJSON)return;
+  const session=syncSession;
+  if(!session?.ready || session.writing)return;
+  clearTimeout(session.timer);
+  session.timer=setTimeout(async()=>{
+    if(session!==syncSession)return;
+    const json=serial();
+    if(json===session.saved)return;
+    session.writing=true;
+    syncStatus('Saving…');
     try{
-      await setDoc(ref,{state:data,schemaVersion:16,updatedAt:serverTimestamp()});
-      if(ref===userRef){lastJSON=json;syncStatus('Synced')}
-    }catch(e){if(ref===userRef){syncStatus('Sync error');B.notify('Cloud sync failed: '+e.message)}}
+      session.revision=await writeSnapshot(session,json);
+      if(session!==syncSession)return;
+      session.saved=json;
+      syncStatus('Synced');
+    }catch(e){
+      if(session===syncSession){
+        syncStatus('Changes not synced');
+        B.notify(e.code?'Sync failed. Export your data before leaving Spaces.':e.message);
+      }
+      return;
+    }finally{session.writing=false}
+    if(session===syncSession && serial()!==session.saved)scheduleSave();
+    else if(session===syncSession && session.remote)refreshSnapshot(session);
   },700);
 }
+async function refreshSnapshot(session){
+  if(session!==syncSession||session.writing||session.reading||!session.remote||serial()!==session.saved)return;
+  session.reading=true;
+  session.remote=false;
+  try{
+    const latest=await readSnapshot(session.ref);
+    if(session!==syncSession||session.writing||serial()!==session.saved)return;
+    if(latest.revision!==session.revision && latest.state)B.applyRemote(latest.state);
+    session.revision=latest.revision;
+    session.saved=serial();
+    syncStatus('Synced');
+  }catch{
+    if(session===syncSession)syncStatus('Unable to load synced changes');
+  }finally{
+    session.reading=false;
+    if(session.remote)refreshSnapshot(session);
+  }
+}
 async function startSync(u){
-  const ref=doc(db,'users',u.uid,'spaces','main');
-  userRef=ref;
+  const session={ref:doc(db,'users',u.uid,'spaces','main'),revision:null,saved:'',timer:0,writing:false,reading:false,remote:false,ready:false};
+  syncSession=session;
+  session.saved=serial();
   syncStatus('Connecting…');
   try{
-    const first=await getDoc(ref);
-    if(ref!==userRef)return;
-    if(first.exists())B.applyRemote(first.data().state);
-    lastJSON=serial();
-    ready=true;
+    const first=await readSnapshot(session.ref);
+    if(session!==syncSession)return;
+    if(first.state)B.applyRemote(first.state);
+    session.revision=first.revision;
+    session.saved=serial();
+    session.ready=true;
     syncStatus('Synced');
-    unsubscribe=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-      if(ref!==userRef||!snap.exists()||snap.metadata.hasPendingWrites)return;
-      const data=snap.data()?.state;
-      if(!data||JSON.stringify(data)===lastJSON)return;
-      remoteApply=true;
-      try{B.applyRemote(data);lastJSON=serial()}catch{B.notify('Could not load synced Spaces data.')}finally{remoteApply=false}
-      syncStatus(snap.metadata.fromCache?'Offline copy':'Synced');
-    },e=>{if(ref===userRef){ready=false;syncStatus('Sync error');B.notify('Firestore sync unavailable: '+e.message)}});
-  }catch(e){if(ref===userRef){ready=false;syncStatus('Sync error');B.notify('Firestore sync unavailable: '+e.message)}}
+    unsubscribe=onSnapshot(session.ref,{includeMetadataChanges:true},snap=>{
+      if(session!==syncSession||!snap.exists()||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
+      if(revisionOf(snap.data())===session.revision)return;
+      session.remote=true;
+      refreshSnapshot(session);
+    },()=>{if(session===syncSession)syncStatus('Sync interrupted')});
+  }catch{if(session===syncSession){syncStatus('Sync unavailable');B.notify('Could not load your saved Spaces data.')}}
 }
-function spacesEnhanceSettings(){let pane=document.querySelector('.settingspane');if(!pane)return;pane.querySelector('.spaces-security')?.remove();let u=window.spacesIdentity.user,s=document.createElement('section');s.className='spaces-security';s.innerHTML=`<h3>Account and sync</h3>${u?`<div class="settingsrow"><div class="spaces-account">${u.photoURL?`<img src="${B.escape(u.photoURL)}" alt="">`:''}<span>${B.escape(u.email||u.displayName||'Google account')}</span></div><button id="spaces-signout">Sign out</button></div><div class="settingsrow"><span class="spaces-status ${window.spacesIdentity.sync==='Synced'?'ok':'warn'}">${B.escape(window.spacesIdentity.sync)}</span><span>Firestore</span></div><div class="settingsrow"><span>${gcConnected()?'Connected':'Not connected'}</span><button id="spaces-calendar">${gcConnected()?'Reconnect':'Connect'} Calendar</button></div><div class="settingsrow"><span>${T.drive?'Connected for this session':'Not connected'}</span><button id="spaces-drive">${T.drive?'Reconnect':'Connect'} Drive</button></div><p class="spaces-security-note">Google access tokens are held in memory and expire. Attachments are stored in your private “Spaces Attachments” Drive folder, not Firebase Storage.</p>`:'<div class="settingsrow"><span>Not signed in</span><button id="spaces-login">Continue with Google</button></div>'}`;pane.insertBefore(s,pane.firstElementChild);s.querySelector('#spaces-login')?.addEventListener('click',login);s.querySelector('#spaces-signout')?.addEventListener('click',()=>signOut(auth));s.querySelector('#spaces-calendar')?.addEventListener('click',window.spacesConnectCalendar);s.querySelector('#spaces-drive')?.addEventListener('click',window.spacesConnectDrive)}
+window.addEventListener('beforeunload',event=>{
+  if(syncSession && serial()!==syncSession.saved){event.preventDefault();event.returnValue=true}
+});
+function spacesEnhanceSettings(){
+  const pane=document.querySelector('.settingspane');
+  if(!pane)return;
+  const previous=pane.querySelector('.spaces-security');
+  const section=document.createElement('section');
+  section.className='spaces-security';
+  const user=window.spacesIdentity.user;
+  const sync=window.spacesIdentity.sync;
+  const calendarConnected=gcConnected();
+  const migrationHint=pane.querySelector('#importfile')?.closest('section')?.querySelector('small');
+  if(migrationHint)migrationHint.textContent='Export a JSON backup before importing or resetting your data.';
+  const row=(icon,name,status,connected,buttonId,label)=>`<div class="integration-row">
+    <span class="integration-icon">${ico(icon)}</span>
+    <div class="integration-label"><strong>${name}</strong><small class="${connected?'integration-connected':''}">${status}</small></div>
+    <button type="button" class="integration-button" id="${buttonId}" aria-label="${label} ${name}">${label}</button>
+  </div>`;
+  section.innerHTML=user?`<h3>Account</h3>
+    <div class="integration-row account-row">
+      <span class="integration-icon">${user.photoURL?`<img src="${E(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:ico('settings')}</span>
+      <div class="integration-label"><strong>${E(user.email||user.displayName||'Google account')}</strong><small class="${sync==='Synced'?'integration-connected':''}">${E(sync)}</small></div>
+      <button type="button" class="integration-button" id="spaces-signout">Sign out</button>
+    </div>
+    <h3 class="integration-heading">Connections</h3>
+    <div class="integration-list">
+      ${row('calendar','Google Calendar',calendarConnected?'Connected':'Not connected',calendarConnected,'spaces-calendar',calendarConnected?'Manage':'Connect')}
+      ${row('folder','Google Drive',T.drive?'Connected for this session':'Not connected',!!T.drive,'spaces-drive',T.drive?'Reconnect':'Connect')}
+    </div>`:'<h3>Account</h3><button type="button" class="integration-button" id="spaces-login">Continue with Google</button>';
+  const focused=previous?.contains(document.activeElement)?document.activeElement.id:'';
+  if(previous)previous.replaceWith(section);else pane.querySelector('.modalhead').after(section);
+  section.querySelector('#spaces-login')?.addEventListener('click',login);
+  section.querySelector('#spaces-signout')?.addEventListener('click',()=>signOut(auth));
+  section.querySelector('#spaces-calendar')?.addEventListener('click',gcSetup);
+  section.querySelector('#spaces-drive')?.addEventListener('click',window.spacesConnectDrive);
+  if(focused)document.getElementById(focused)?.focus({preventScroll:true});
+}
 B.setSettingsEnhancer(spacesEnhanceSettings);B.setCloudSave(scheduleSave);
-window.spacesConnectCalendar=async()=>{gcLoading=true;try{let token=await scopedLogin('calendar');await B.setCalendarToken(token);closePop();B.notify('Google Calendar connected')}catch(e){gcLoading=false;gcError=authError(e);gcSetup()}};
+window.spacesConnectCalendar=async()=>{
+  if(gcLoading)return;
+  gcLoading=true;
+  gcError='';
+  gcSetup();
+  try{
+    const token=await scopedLogin('calendar');
+    await B.setCalendarToken(token);
+  }catch(e){gcError=authError(e)}
+  finally{
+    gcLoading=false;
+    if($('.integration-dialog')&&window.spacesIdentity.user)gcSetup();
+  }
+};
 window.spacesConnectDrive=async()=>{try{await scopedLogin('drive');window.spacesIdentity.drive=true;spacesEnhanceSettings();B.notify('Google Drive connected for this session');return true}catch(e){B.notify(authError(e));return false}};
 async function driveFetch(url,options={}){if(!T.drive&&!(await window.spacesConnectDrive()))throw Error('Google Drive is not connected.');let r=await fetch(url,{...options,headers:{Authorization:'Bearer '+T.drive,...(options.headers||{})}});if(r.status===401){T.drive='';window.spacesIdentity.drive=false;throw Error('Google Drive access expired. Reconnect and try again.')}if(!r.ok){let x=await r.json().catch(()=>({}));throw Error(x.error?.message||`Google Drive request failed (${r.status}).`)}return r}
 async function driveFolder(){let q=encodeURIComponent("name='Spaces Attachments' and mimeType='application/vnd.google-apps.folder' and trashed=false"),r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)&pageSize=10`),x=await r.json();if(x.files?.[0])return x.files[0].id;r=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Spaces Attachments',mimeType:'application/vnd.google-apps.folder'})});return (await r.json()).id}
@@ -543,8 +730,8 @@ if(!configured){window.spacesIdentity.sync='Setup required';B.showGate('Spaces s
   db=getFirestore(app);
   await setPersistence(auth,browserLocalPersistence);
   onAuthStateChanged(auth,async u=>{
-    if(u?.uid===window.spacesIdentity.user?.uid && userRef)return;
-    ready=false;clearTimeout(saveTimer);unsubscribe();userRef=null;lastJSON='';
+    if(u?.uid===window.spacesIdentity.user?.uid && syncSession)return;
+    clearTimeout(syncSession?.timer);unsubscribe();syncSession=null;
     T.calendar='';T.drive='';
     B.lock();B.resetAccount();
     window.spacesIdentity.user=u;

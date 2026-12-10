@@ -3,26 +3,24 @@ name: Publish Spaces
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  publish:
+  prepare:
+    name: Package Spaces
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6.0.0
       - name: Prepare Spaces files
         env:
           SPACES_FIREBASE_CONFIG: ${{ secrets.SPACES_FIREBASE_CONFIG }}
@@ -48,8 +46,24 @@ jobs:
           fs.writeFileSync('_site/index.html', html);
           fs.writeFileSync('_site/firebase-config.js', 'export const firebaseConfig = ' + JSON.stringify(config) + ';\n');
           NODE
-      - uses: actions/upload-pages-artifact@v4
+      - name: Upload the site package
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
+          name: github-pages
           path: _site
-      - uses: actions/deploy-pages@v4
+
+  publish:
+    name: Publish to GitHub Pages
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5.0.1
         id: deployment
+        with:
+          artifact_name: github-pages

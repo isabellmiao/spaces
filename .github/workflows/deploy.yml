@@ -1,0 +1,55 @@
+name: Publish Spaces
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Prepare Spaces files
+        env:
+          SPACES_FIREBASE_CONFIG: ${{ secrets.SPACES_FIREBASE_CONFIG }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          if (!html.includes('SpacesBridge.resetAccount();') || !html.includes('reauthenticateWithPopup')) {
+            throw new Error('Replace index.html with the Spaces privacy update before publishing.');
+          }
+
+          const configSource = process.env.SPACES_FIREBASE_CONFIG || '';
+          const config = {};
+          for (const key of ['apiKey', 'authDomain', 'projectId', 'appId']) {
+            const entry = configSource.match(new RegExp('\\b' + key + '\\s*:\\s*["\u0027]([A-Za-z0-9_.:-]+)["\u0027]'));
+            if (!entry || entry[1].startsWith('REPLACE_')) {
+              throw new Error('Check ' + key + ' in the SPACES_FIREBASE_CONFIG repository secret.');
+            }
+            config[key] = entry[1];
+          }
+
+          fs.mkdirSync('_site', { recursive: true });
+          fs.writeFileSync('_site/index.html', html);
+          fs.writeFileSync('_site/firebase-config.js', 'export const firebaseConfig = ' + JSON.stringify(config) + ';\n');
+          NODE
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment

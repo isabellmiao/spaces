@@ -196,6 +196,20 @@ body{line-height:var(--ui-text-line)}
 .menu .menu-choice>span{display:flex;align-items:center;gap:8px;min-width:0}
 .menu .menu-choice svg{flex:0 0 16px}
 .menu .menu-choice:is([aria-pressed="true"],[aria-checked="true"]){color:var(--accent-ink,var(--accent));background:var(--tint)}
+.column-colour-picker{width:min(340px,calc(100vw - 38px))}
+.column-colour-picker .palettecustom{flex-wrap:wrap}
+.column-colour-picker .palettecustom input[type=text]{flex:1;min-width:65px}
+.column-colour-picker .palettecustom button{width:auto}
+.column-colour-picker .column-current-colour{padding:0 6px;margin:3px 0}
+.column-colour-picker .column-colour-manage{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.column-colour-picker .column-colour-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;
+  padding:4px 6px;line-height:var(--ui-label-line)
+}
+.column-colour-picker .colour-label{display:flex;align-items:center;gap:6px}
+.column-colour-row .dot,.column-current-colour .dot{width:14px;height:14px;border:1px solid #0002}
+.column-colour-picker .column-colour-row button{width:auto;min-height:32px;padding-inline:7px}
+.column-colour-picker .column-colour-row .danger14:hover{background:#f9eeed}
 .card-nest-target{outline:2px solid var(--accent-ink,var(--accent));outline-offset:-2px;background:var(--tint)}
 .subtask-root-target{display:none}
 .card-drag-active.can-promote .subtask-root-target{
@@ -465,8 +479,122 @@ function homeBlockPicker(i,anchor){let f=fget(i);let opts=[['goal','Project goal
 function folderCards(f){let ids=new Set([f.id]);let n=-1;while(ids.size!==n){n=ids.size;for(let a of S.folders)if(ids.has(a.parent||a.folder))ids.add(a.id)}return S.cards.filter(c=>!c.deleted&&!c.archived&&(ids.has(c.folder)||ids.has(bget(c.board)?.folder))&&(!hideDone||!c.done))}
 function home(f){let a=folderCards(f),links=normalLinks(f),blocks=[['goal','Project goal'],['milestone','Next milestone']];let content=blocks.filter(([k])=>f[k+'Visible']??!!f[k]).map(([k,n])=>`<div class="optionalblock"><div class="rowflex"><small>${n}</small><span class="spacer"></span><button title="Hide ${n.toLowerCase()}" onclick="fget('${f.id}').${k}Visible=false;commit()">${ico('x')}</button></div><div class="${k==='goal'?'goal':'milestone'}" contenteditable="true" role="textbox" aria-label="${n}" data-placeholder="Add ${n.toLowerCase()}" onblur="folderEdit('${f.id}','${k}',this.innerText)">${E(f[k]||'')}</div></div>`).join('');let rendered=(f.homeGroup&&f.homeGroup!=='Content type')?viewGroupRows(a,f.homeGroup):[['Tasks',a.filter(c=>c.type==='Task')],['Notes',a.filter(c=>c.type==='Note')]].map(([n,x])=>`<h2>${n}</h2><div class="group">${treeRows(x)||`<p class="muted">${n==='Tasks'?'No outstanding tasks':'No notes yet'}</p>`}</div>`).join('');return `<div class="home">${content}${customHomeBlocks(f)}<div class="homeadd"><button onclick="homeBlockPicker('${f.id}',this)">${ico('plus')} Add section</button></div><h2>Important links</h2><div class="homelinks">${links.map((l,j)=>`<div class="rowflex"><a href="${E(/^https?:\/\//i.test(l.url)?l.url:'#')}" target="_blank" rel="noopener noreferrer">${ico('link')}${E(l.name)}</a><span class="spacer"></span><button title="Remove link" onclick="removeHomeLink('${f.id}',${j})">${ico('x')}</button></div>`).join('')}<form class="linkentry" onsubmit="event.preventDefault();saveHomeLink('${f.id}',this.elements.url.value)"><input name="url" aria-label="Paste a link" placeholder="Paste a link…" autocomplete="off"><button title="Save link" aria-label="Save link">${ico('check')}</button></form></div>${rendered}</div>`}
 function saveHomeLink(i,raw){let u=raw.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;try{let x=new URL(u);if(!x.hostname.includes('.')||!['http:','https:'].includes(x.protocol))throw 0}catch{return notify('Enter a valid web address')}let f=fget(i);f.links=normalLinks(f);f.links.push({name:u,url:u});commit();$('.linkentry input')?.focus()}
-function colourCol(i){let col=currentCol(i);let anchor=window.lastColumnAnchor||document.querySelector('.colhead button[title="Column settings"]');let preset=['#FF9FA9','#FFE986','#B9E489','#91E4E8','#A5B8F5','#D0A9EF'];let palette=[...new Set([...preset,...(S.columnColours||[]),...(col.color&&!preset.includes(col.color)&&col.color!=='transparent'?[col.color]:[])])];let html=`<div class="palettepop"><div class="paletteDots"><button class="nocolour ${col.color==='transparent'?'chosen':''}" title="No colour" aria-label="No colour" onclick="applyColColour('${i}','transparent')"></button>${palette.map(c=>`<button class="${col.color?.toUpperCase()===c.toUpperCase()?'chosen':''}" style="background:${E(c)}" title="${E(c)}" aria-label="${E(c)}" onclick="applyColColour('${i}','${E(c)}')"></button>`).join('')}<button class="addcolour" title="Add custom colour" onclick="$('.palettecustom').classList.remove('hidden');$('.palettecustom input[type=text]').focus()">+</button></div><form class="palettecustom hidden" onsubmit="event.preventDefault();applyColColour('${i}',this.elements.hex.value,true)"><input type="color" aria-label="Pick a colour" value="${/^#[0-9a-f]{6}$/i.test(col.color)?E(col.color):'#a28bc5'}" oninput="this.form.elements.hex.value=this.value.toUpperCase()"><input type="text" name="hex" aria-label="Custom hex colour" value="${/^#[0-9a-f]{6}$/i.test(col.color)?E(col.color.toUpperCase()):'#A28BC5'}" pattern="#[0-9a-fA-F]{6}" required oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value))this.form.querySelector('[type=color]').value=this.value"><button class="primary">Add</button></form></div>`;let p=popupAtAnchor(html,anchor);p.style.minWidth='0';p.style.width='max-content';p.style.maxWidth='calc(100vw - 16px)'}
-function applyColColour(i,c,custom=false){if(c!=='transparent'&&!/^#[a-f0-9]{6}$/i.test(c))return;let col=currentCol(i);if(!col)return;if(custom){S.columnColours??=[];c=c.toUpperCase();if(!S.columnColours.includes(c))S.columnColours.push(c)}col.color=c;closePop();commit()}
+const columnColourPresets=['#FF9FA9','#FFE986','#B9E489','#91E4E8','#A5B8F5','#D0A9EF'];
+function normaliseColumnColour(value){
+  return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value.toUpperCase():'';
+}
+function customColumnColours(){
+  const colours=Array.isArray(S.columnColours)?S.columnColours:[];
+  return [...new Set(colours.map(normaliseColumnColour).filter(colour=>colour&&!columnColourPresets.includes(colour)))];
+}
+function updateColumnSwatch(previous,replacement=''){
+  const colours=customColumnColours();
+  if(!colours.includes(previous))return false;
+  const next=replacement&&normaliseColumnColour(replacement);
+  if((replacement&&!next)||next===previous)return false;
+  snapshot();
+  S.columnColours=[...new Set(colours.map(colour=>colour===previous?next:colour)
+    .filter(colour=>colour&&!columnColourPresets.includes(colour)))];
+  save();
+  return true;
+}
+function colourCol(id,managing=false){
+  const column=currentCol(id);
+  if(!column)return;
+  const anchor=window.lastColumnAnchor?.isConnected?window.lastColumnAnchor:
+    document.querySelector('.colhead button[title="Column settings"]');
+  const current=normaliseColumnColour(column.color);
+  const custom=customColumnColours();
+  const palette=[...columnColourPresets,...custom];
+  const html=`<div class="palettepop column-colour-picker">
+    <div class="paletteDots" role="group" aria-label="Column colour">
+      <button type="button" class="nocolour ${current?'':'chosen'}" title="No colour"
+        aria-label="No colour" aria-pressed="${!current}" data-column-colour="transparent"></button>
+      ${palette.map(colour=>`<button type="button" class="${current===colour?'chosen':''}" style="background:${colour}"
+        title="${colour}" aria-label="Colour ${colour}" aria-pressed="${current===colour}" data-column-colour="${colour}"></button>`).join('')}
+      <button type="button" class="addcolour" aria-label="Add custom colour" title="Add custom colour" data-add-colour>+</button>
+    </div>
+    ${current&&!palette.includes(current)?`<p class="column-current-colour colour-label"><span class="dot" style="background:${current}"></span> Current colour ${current}</p>`:''}
+    <div class="column-colour-manage">
+      ${menuAction('Manage colours','palette',`data-manage-colours aria-controls="column-custom-swatches" aria-expanded="${managing}"`)}
+      <div id="column-custom-swatches" ${managing?'':'hidden'}>
+        ${custom.length?custom.map(colour=>`<div class="column-colour-row">
+          <span class="colour-label"><span class="dot" style="background:${colour}"></span>${colour}</span>
+          <button type="button" data-edit-colour="${colour}" aria-label="Edit ${colour}">Edit</button>
+          <button type="button" class="danger14" data-remove-colour="${colour}" aria-label="Remove ${colour} from palette">Remove</button>
+        </div>`).join(''):'<p class="column-current-colour muted">No saved custom colours.</p>'}
+      </div>
+    </div>
+    <form class="palettecustom hidden" aria-label="Custom column colour">
+      <input type="color" aria-label="Pick a colour" name="picker">
+      <input type="text" name="hex" maxlength="7" required pattern="#[0-9a-fA-F]{6}" aria-label="Hex colour">
+      <button type="submit" class="primary">Add</button>
+      <button type="button" data-cancel-colour>Cancel</button>
+    </form>
+  </div>`;
+  const popup=popupAtAnchor(html,anchor);
+  popup.style.minWidth='0';
+  positionPopup(popup,anchor);
+  const manage=popup.querySelector('[data-manage-colours]');
+  const customList=popup.querySelector('#column-custom-swatches');
+  const form=popup.querySelector('form');
+  const {picker,hex}=form.elements;
+  let editing='',formTrigger;
+  const openForm=(colour,trigger)=>{
+    editing=colour;
+    formTrigger=trigger;
+    picker.value=hex.value=colour||current||'#A28BC5';
+    form.querySelector('[type=submit]').textContent=colour?'Save':'Add';
+    form.classList.remove('hidden');
+    positionPopup(popup,anchor);
+    hex.focus();
+    hex.select();
+  };
+  manage.onclick=()=>{
+    customList.hidden=!customList.hidden;
+    manage.setAttribute('aria-expanded',String(!customList.hidden));
+    positionPopup(popup,anchor);
+  };
+  popup.querySelectorAll('[data-column-colour]').forEach(button=>{
+    button.onclick=()=>applyColColour(id,button.dataset.columnColour);
+  });
+  const add=popup.querySelector('[data-add-colour]');
+  add.onclick=()=>openForm('',add);
+  popup.querySelectorAll('[data-edit-colour]').forEach(button=>{
+    button.onclick=()=>openForm(button.dataset.editColour,button);
+  });
+  popup.querySelectorAll('[data-remove-colour]').forEach(button=>{
+    button.onclick=()=>{
+      if(updateColumnSwatch(button.dataset.removeColour))notify('Colour removed from the palette');
+      colourCol(id,true);
+    };
+  });
+  picker.oninput=()=>hex.value=picker.value.toUpperCase();
+  hex.oninput=()=>{if(normaliseColumnColour(hex.value))picker.value=hex.value};
+  popup.querySelector('[data-cancel-colour]').onclick=()=>{
+    form.classList.add('hidden');
+    positionPopup(popup,anchor);
+    formTrigger?.focus();
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(!editing){applyColColour(id,hex.value,true);return}
+    if(updateColumnSwatch(editing,hex.value))notify('Saved colour updated');
+    colourCol(id,true);
+  };
+  if(managing)manage.focus();
+}
+function applyColColour(id,value,custom=false){
+  const column=currentCol(id),colour=value==='transparent'?value:normaliseColumnColour(value);
+  if(!column||!colour)return;
+  snapshot();
+  if(custom&&!columnColourPresets.includes(colour)&&colour!=='transparent'){
+    S.columnColours=[...new Set([...customColumnColours(),colour])];
+  }
+  column.color=colour;
+  closePop();
+  commit();
+}
 function colMenu(e,id){
   window.lastColumnAnchor=e.currentTarget;
   menu(e,[
@@ -628,7 +756,7 @@ function calendarModeMenu11(e){let p=popupAtAnchor(['Monthly','Weekly','Agenda']
 function normalizeViews11(){for(let b of S.boards)if(b.view==='Table')b.view='List';for(let k of Object.keys(S.views||{}))if(S.views[k]==='Table')S.views[k]='List';if(S.inboxView==='Table')S.inboxView='List'}
 const priorRender11=render;render=function(){normalizeViews11();priorRender11();let w=$('.weekwrap');if(w&&w.scrollLeft<0)w.scrollLeft=0};
 // One palette component for tag and accent colours; retain custom swatches for reuse.
-function palette11(v){let preset=['#FF9FA9','#FFE986','#B9E489','#91E4E8','#A5B8F5','#D0A9EF'];let all=[...new Set([...preset,...(S.columnColours||[]),v].filter(x=>/^#[0-9a-f]{6}$/i.test(x)).map(x=>x.toUpperCase()))];return `<div class="colourfield11"><div>Colour</div><div class="paletteDots">${all.map(x=>`<button type="button" class="${x===v.toUpperCase()?'chosen':''}" style="background:${E(x)}" data-swatch="${E(x)}" title="${E(x)}" aria-label="${E(x)}"></button>`).join('')}<button type="button" class="addcolour" title="Custom colour" aria-label="Custom colour">+</button></div><div class="palettecustom hidden"><input type="color" name="colour" aria-label="Colour picker" value="${E(v)}"><input type="text" name="customhex" aria-label="Custom hex colour" value="${E(v)}" maxlength="7"><button type="button" class="primary" data-addswatch>Add</button></div><input name="hex" type="hidden" value="${E(v)}"></div>`}
+function palette11(v){let all=[...new Set([...columnColourPresets,...customColumnColours(),normaliseColumnColour(v)].filter(Boolean))];return `<div class="colourfield11"><div>Colour</div><div class="paletteDots">${all.map(x=>`<button type="button" class="${x===v.toUpperCase()?'chosen':''}" style="background:${E(x)}" data-swatch="${E(x)}" title="${E(x)}" aria-label="${E(x)}"></button>`).join('')}<button type="button" class="addcolour" title="Custom colour" aria-label="Custom colour">+</button></div><div class="palettecustom hidden"><input type="color" name="colour" aria-label="Colour picker" value="${E(v)}"><input type="text" name="customhex" aria-label="Custom hex colour" value="${E(v)}" maxlength="7"><button type="button" class="primary" data-addswatch>Add</button></div><input name="hex" type="hidden" value="${E(v)}"></div>`}
 function wirePalette11(root,onChange=()=>{}){let field=root.querySelector('.colourfield11');if(!field)return;let hex=field.querySelector('[name=hex]'),custom=field.querySelector('[name=customhex]'),colour=field.querySelector('[name=colour]');let choose=v=>{hex.value=v;custom.value=v;colour.value=v;field.querySelectorAll('[data-swatch]').forEach(b=>b.classList.toggle('chosen',b.dataset.swatch.toUpperCase()===v.toUpperCase()));onChange(v)};field.querySelectorAll('[data-swatch]').forEach(b=>b.onclick=()=>choose(b.dataset.swatch));field.querySelector('.addcolour').onclick=()=>{field.querySelector('.palettecustom').classList.toggle('hidden');custom.focus()};colour.oninput=()=>custom.value=colour.value.toUpperCase();custom.oninput=()=>{if(/^#[0-9a-f]{6}$/i.test(custom.value))colour.value=custom.value};field.querySelector('[data-addswatch]').onclick=()=>{let v=custom.value.toUpperCase();if(!/^#[0-9A-F]{6}$/.test(v)){notify('Enter a valid hex colour');return}S.columnColours??=[];if(!S.columnColours.includes(v))S.columnColours.push(v);if(![...field.querySelectorAll('[data-swatch]')].some(b=>b.dataset.swatch===v)){let b=document.createElement('button');b.type='button';b.dataset.swatch=v;b.style.background=v;b.title=v;b.setAttribute('aria-label',v);b.onclick=()=>choose(v);field.querySelector('.addcolour').before(b)}choose(v);field.querySelector('.palettecustom').classList.add('hidden');save()}}
 function editTag10(t){dialog('Edit tag',`<div class="tagdialog11"><p class="muted">Changes apply to this tag throughout the workspace.</p><label>Name<input name="tagname" required value="${E(t)}"></label>${palette11(tagColour10(t)||S.accent)}</div>`,f=>{let n=f.elements.tagname.value.trim(),v=f.elements.hex.value;if(!n||n.includes(',')||!/^#[0-9a-f]{6}$/i.test(v)){notify('Enter a valid tag name and colour');return}let existing=walkCards().some(x=>tagValues(x.card).includes(n))||Object.keys(S.tagColors||{}).includes(n);if(n!==t&&existing){notify('A tag with that name already exists');return}snapshot();for(let {card:c} of walkCards())if(tagValues(c).includes(t))c.tags=[...new Set(tagValues(c).map(x=>x===t?n:x))].join(', ');let colours=Object.fromEntries(Object.entries(S.tagColors||{}).filter(([k])=>k!==t));Object.defineProperty(colours,n,{value:v,enumerable:true,configurable:true,writable:true});S.tagColors=colours;closePop();commit('Tag updated')});wirePalette11($('#pop form'))}
 const prevSettings11=settings;settings=function(){prevSettings11();let el=$('.accentpreview');if(el){el.innerHTML=palette11(S.accent);let label=el.querySelector('.colourfield11>div');if(label)label.remove();wirePalette11(el,v=>updateAccent(v));el.style.width='auto'}};

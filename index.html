@@ -256,24 +256,106 @@ a.integration-button{display:inline-flex;align-items:center;justify-content:cent
   }
   .main .item input[type=checkbox]:not(.checkpick),.main .notionhome .item input[type=checkbox]:not(.checkpick){margin-block:0}
 }
+/* Mobile typography shared by navigation, content, controls, and compact views. */
 @media(max-width:760px){
+  :root{
+    --mobile-title:23px;
+    --mobile-heading:18px;
+    --mobile-body:17px;
+    --mobile-control:16px;
+    --mobile-meta:14px;
+    --mobile-compact:12px;
+    --mobile-title-line:1.25;
+    --mobile-heading-line:1.35;
+    --mobile-body-line:1.5;
+    --mobile-label-line:1.4;
+    --mobile-row:40px;
+  }
+  body{font-size:var(--mobile-body);line-height:var(--mobile-body-line)}
+
+  .mainhead h1,.mainhead .navheader+h1{
+    font-size:var(--mobile-title)!important;line-height:var(--mobile-title-line)!important
+  }
+  .mainhead h1 :is(.pagetext15,.pageemoji15){font-size:inherit;line-height:inherit}
+  .editor .titleline :is(textarea.titleinput,.linkedtitle,.linkedtitle a),.spaces-gate h1,.editor .rich h1{
+    font-size:var(--mobile-title);line-height:var(--mobile-title-line)
+  }
+  .modal .modalhead h2,.modal h3,.settingspane h3,.caltoolbar h2,.colhead h3,
+  .editor .editorsection h3,.editor .checkblock h3,.editor .rich :is(h2,h3),.home.notionhome .blockcontent h2,
+  .home.notionhome .block input.blockheading{
+    font-size:var(--mobile-heading);line-height:var(--mobile-heading-line)
+  }
+
   .main>.bulkbar{margin-inline:14px}
-  body{font-size:17px;line-height:1.5}
-  .main .item .title,.main .item.childitem .title{font-size:17px;min-width:0}
-  .item .rowtitle{line-height:inherit}
-  .inboxgrouphead,.colhead h3{font-size:17px;line-height:1.5}
-  .ctitle,.ksub,.subrow .subname{font-size:16px;line-height:1.5}
-  .main .item .meta,.kmeta,.editor .loc button,.editor .tagchip{font-size:13px}
-  .editor .rich{font-size:17.5px;line-height:1.6}
-  .side .nav,.editor .tabs button,.editor .propchip,.editor .customselect,
-  .editor .schedulebox .propgrid,.editor .schedulebox :is(input,button),
-  .menu button,.modal input,.modal select,.modal textarea{font-size:15px}
-  .editor .richbar .customselect{font-size:13px}
-  .editor .schedulebox .propgrid{grid-template-columns:max-content minmax(0,1fr);column-gap:8px}
+  .main .group,.agendaGroup{margin-block:14px}
+  .main .grouphead.inboxgrouphead{min-height:28px;margin-bottom:4px}
+  .main .grouphead,.main .item,.main .item.childitem,.main .notionhome .item,
+  .main .item .title,.main .item.childitem .title,.main .item .rowtitle,
+  .editor .rich,.editor .rich :is(h4,h5,h6),.editor .subrow .subname,.editor .subrow input:not([type=checkbox]),
+  .ctitle,.ksub,.datatable,.home.notionhome .block textarea[data-auto-block],
+  .home.notionhome .homelinks a{
+    font-size:var(--mobile-body);line-height:var(--mobile-body-line)
+  }
+  .main .item,.main .item.childitem,.main .notionhome .item{
+    min-height:var(--mobile-row);padding-block:6px
+  }
+  .main .item .title{min-width:0;line-height:var(--mobile-body-line)!important}
+  .main .item .rowtitle{min-width:0}
+  .side .nav,.side .tree .nav,.side.mobileopen .nav{
+    min-height:var(--mobile-row);height:var(--mobile-row);
+    font-size:var(--mobile-body);line-height:var(--mobile-body-line)
+  }
+  .side .nav span:last-child:not(.ico):not(.railbadge12),
+  .side.mobileopen .nav span:last-child:not(.ico):not(.railbadge12){line-height:inherit}
+  .side .sidebottom{padding-top:14px}
+
+  input,select,textarea,button,.menu button,.calmodepop11 button,.dropdown>button,
+  .modal :is(input,select,textarea),.quick13 textarea,.quick13 .qfields13 :is(input,select),
+  .sidesearch .searchbar,.side .searchbar,.editor .tabs button,.editor .propchip,
+  .editor .customselect,.editor .loc button,.editor .tagline,.editor .tagline input,
+  .editor .subdetail :is(input,select,textarea),.editor .schedulebox :is(input,button),
+  .editor .editorsection .addsub,.editor .checkblock .addsub,.editor .attachmentrow button,
+  .settingspane .settingsrow input:not([type=checkbox]),.integration-button,
+  .settingspane .appearance15 .accentheading15 .managecolours14,
+  .home.notionhome .linkentry input,.home .block input:not([type=checkbox]):not(.blockheading),
+  .viewmenu .viewchoices button,.filetoggle,.filedest,.parentlink,.coladd,.boardchoose13{
+    font-size:var(--mobile-control);line-height:var(--mobile-label-line)
+  }
+  .menu :is(.menu-action,.menu-choice){min-height:var(--mobile-row);line-height:var(--mobile-label-line)}
+  .editor .schedulebox .propgrid,.editor .subdetail{
+    grid-template-columns:max-content minmax(0,1fr);column-gap:8px;
+    font-size:var(--mobile-control);line-height:var(--mobile-label-line)
+  }
+  .editor .schedulebox :is(input,button),.inboxadd input{min-height:36px}
+
+  .main .item .meta,.main .item .meta .pill,.parenthint,.kmeta,.column .sectionhead,
+  .editor .tagchip,.editor .subrow .subdate,.editor .editorsection .hint,
+  .quick13 :is(.qchip13,.qdetails13 summary,.qfields13 label,.qparse13,.qsmall13,.qtitle13),
+  .settingspane .settingsrow p,.settingspane .appearance15 .settingsrow p,.settingspane small,
+  .integration-label small,.integration-disconnect,.import-backup p,.spaces-security-note,
+  .editor .richbar :is(button,.customselect),.colourremove14 button,.palettecustom input[type=text],
+  .toast,.gcbar,.gcagenda>.muted,.viewmenu .menulabel,.bulkbar small{
+    font-size:var(--mobile-meta);line-height:var(--mobile-label-line)
+  }
+  .integration-label strong,.agendaGroup h3,.calmode11,.quickdates button{
+    font-size:var(--mobile-control);line-height:var(--mobile-label-line)
+  }
+  .side .label,.crumb,.foot,.attachmentrow .drivebadge,.datatable th,.calcell,.weekday,
+  .weekheader,.eventpos .weekevent,.eventpos.sleep .weekevent,.weekevent small,.googleevent small,
+  .alldaylabel,.alldaycell,.houraxis>div,.houraxis>div.sleep{
+    font-size:var(--mobile-compact);line-height:var(--mobile-heading-line)
+  }
+
+  .editorbody .rich{min-height:68px;padding-block:10px}
+  .editor .rich :is(p,ul,ol){margin-block:0 .55em}
+  .editor .rich>:last-child{margin-bottom:0}
+  .editor .editorsection{padding-block:12px}
+  .editor .editorsection h3,.editor .checkblock h3{margin-bottom:6px}
+  .editor .subrow{min-height:var(--mobile-row)}
   .home.notionhome .block>.blockrail{display:none}
   .home.notionhome .blockheading,.home.notionhome .blockcontent h2,
   .home.notionhome .blockcontent textarea{padding-right:0!important}
-  .home.notionhome .blockcontent h2{font-size:21px;user-select:none}
+  .home.notionhome .blockcontent h2{user-select:none}
 }
 </style></head><body><div id="app"></div><div id="pop"></div><div id="toast" class="toast hidden" role="status"></div><script>
 const $=s=>document.querySelector(s), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const id=()=>Math.random().toString(36).slice(2,10);const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const rel=n=>{let d=new Date();d.setDate(d.getDate()+n);return day(d)};const dateLabel=x=>x?x===day()?'Today':new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';

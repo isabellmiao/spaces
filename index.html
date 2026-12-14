@@ -183,8 +183,19 @@ body{line-height:var(--ui-text-line)}
   min-height:40px;padding:7px 10px;line-height:var(--ui-text-line);
   background:#fff;border:1px solid var(--line)
 }
-.menu.board-actions>button{display:flex;align-items:center;gap:8px}
-.menu.board-actions>button>svg{flex:none}
+.menu .menu-action{
+  display:flex;align-items:center;gap:8px;min-height:34px;
+  padding:7px 10px;line-height:var(--ui-label-line)
+}
+.menu .menu-action>svg{width:16px;height:16px;flex:0 0 16px}
+.menu .menu-action>span{min-width:0;overflow-wrap:anywhere}
+.menu .menu-choice{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  min-height:34px;padding:7px 10px;line-height:var(--ui-label-line)
+}
+.menu .menu-choice>span{display:flex;align-items:center;gap:8px;min-width:0}
+.menu .menu-choice svg{flex:0 0 16px}
+.menu .menu-choice:is([aria-pressed="true"],[aria-checked="true"]){color:var(--accent-ink,var(--accent));background:var(--tint)}
 .card-nest-target{outline:2px solid var(--accent-ink,var(--accent));outline-offset:-2px;background:var(--tint)}
 .subtask-root-target{display:none}
 .card-drag-active.can-promote .subtask-root-target{
@@ -317,7 +328,45 @@ function inboxAdd(){return `<div class="inboxadd"><button class="iconbtn" aria-l
 function inboxType(e){menu(e,[['Task',"inboxKind='Task';render();$('#inlineadd').focus()"],['Note',"inboxKind='Note';render();$('#inlineadd').focus()"]])}
 function inlineAdd(){let x=$('#inlineadd');if(!x||!x.value.trim())return;let b=bget(S.nav),type=S.nav==='inbox'?inboxKind:'Task',p=type==='Task'?parse(x.value):{title:x.value.trim()};S.cards.unshift(seed(p.title,type,b?.id||'',b?.columns[0]?.id||'',p));commit(type+' added');$('#inlineadd')?.focus()}
 function inboxSort(e){menu(e,[['Group by: '+inboxGroup, 'inboxGroupMenu()'],['Sort by: '+sort,'inboxOrderMenu()']])}
-function popupAtAnchor(html,anchor){let p=document.createElement('div');p.className='menu';p.innerHTML=html;closePop();$('#pop').append(p);let r=anchor?.getBoundingClientRect()||{left:innerWidth/2, bottom:90};p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(r.bottom+5,innerHeight-p.offsetHeight-8))+'px';return p}
+Object.assign(icons,{
+  edit:'<path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4"/>',
+  up:'<path d="M12 19V5m-6 6 6-6 6 6"/>',
+  downArrow:'<path d="M12 5v14m-6-6 6 6 6-6"/>',
+  left:'<path d="M19 12H5m6-6-6 6 6 6"/>',
+  right:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  duplicate:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/>',
+  restore:'<path d="M3 9a9 9 0 1 1 0 6M3 3v6h6"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1-2.7H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><path d="M7 12h.01M9 8h.01M14 7h.01M17 10h.01"/>'
+});
+function menuActionContent(label,icon){return ico(icon)+`<span>${E(label)}</span>`}
+function menuAction(label,icon,attributes='',danger=false){
+  return `<button type="button" class="menu-action${danger?' danger14':''}" ${attributes}>${menuActionContent(label,icon)}</button>`;
+}
+function insertMenuAction(menu,label,icon,action,danger=false,before=null){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='menu-action'+(danger?' danger14':'');
+  button.innerHTML=menuActionContent(label,icon);
+  button.onclick=action;
+  menu.insertBefore(button,before);
+}
+function menuChoice(label,selected,attributes,icon){
+  return `<button type="button" class="menu-choice" aria-pressed="${selected}" ${attributes}><span>${icon?ico(icon):''}${E(label)}</span>${selected?ico('check'):''}</button>`;
+}
+function positionPopup(popup,anchor){
+  const bounds=anchor?.getBoundingClientRect()||{left:innerWidth/2,bottom:90};
+  popup.style.left=Math.max(8,Math.min(bounds.left,innerWidth-popup.offsetWidth-8))+'px';
+  popup.style.top=Math.max(8,Math.min(bounds.bottom+5,innerHeight-popup.offsetHeight-8))+'px';
+}
+function popupAtAnchor(html,anchor){
+  closePop();
+  const popup=document.createElement('div');
+  popup.className='menu';
+  popup.innerHTML=html;
+  $('#pop').append(popup);
+  positionPopup(popup,anchor);
+  return popup;
+}
 function currentInboxGroup(){
   return S.inboxGrouping?.[S.nav]||inboxGroup;
 }
@@ -328,14 +377,20 @@ function setInboxGrouping(group){
   commit();
 }
 function inboxGroupMenu(){
-  popupAtAnchor(['Date','Type','Priority','Folder','None'].map(group=>`<button onclick="setInboxGrouping('${group}')">${group}${currentInboxGroup()===group?' ✓':''}</button>`).join(''),document.querySelector('[title="Group and sort"]'));
+  popupAtAnchor(['Date','Type','Priority','Folder','None'].map(group=>menuChoice(group,currentInboxGroup()===group,`onclick="setInboxGrouping('${group}')"`)).join(''),document.querySelector('[title="Group and sort"]'));
 }
-function inboxOrderMenu(){popupAtAnchor(['Manual','Due date','Priority','Alphabetical'].map(x=>`<button onclick="sort='${x}';closePop();render()">${x}${sort===x?' ✓':''}</button>`).join(''),document.querySelector('[title="Group and sort"]'))}
+function inboxOrderMenu(){popupAtAnchor(['Manual','Due date','Priority','Alphabetical'].map(x=>menuChoice(x,sort===x,`onclick="sort='${x}';closePop();render()"`)).join(''),document.querySelector('[title="Group and sort"]'))}
 function inboxMenu(e){menu(e,[['List view',"S.inboxView='List';commit()"],['Table view',"S.inboxView='Table';commit()"],['Calendar view',"S.inboxView='Calendar';commit()"],[hideDone?'Show completed':'Hide completed','hideDone=!hideDone;render()'],['Select multiple','bulk=!bulk;picks.clear();render()']])}
 const oldList=list; // declaration override below uses wrapper installed separately
 function inboxList(a){const inboxGroup=currentInboxGroup();if(inboxGroup==='Folder')return folderGroupRows(a);let rest=a.filter(c=>!c.pin&&!c.done),g=[['Pinned',a.filter(c=>c.pin&&!c.done)]];if(inboxGroup==='Date')g.push(['No Date',rest.filter(c=>!c.due||c.type==='Note')],['Overdue',rest.filter(c=>c.type==='Task'&&c.due&&c.due<day())],['Today',rest.filter(c=>c.type==='Task'&&c.due===day())],['Upcoming',rest.filter(c=>c.type==='Task'&&c.due>day())]);else if(inboxGroup==='Type')g.push(['Tasks',rest.filter(c=>c.type==='Task')],['Notes',rest.filter(c=>c.type==='Note')]);else if(inboxGroup==='Priority')g.push(...['Urgent','High','Medium','Low','None'].map(x=>[x,rest.filter(c=>c.priority===x)]));else g.push(['',rest]);g.push(['Completed',a.filter(c=>c.done)]);return g.filter(x=>x[1].length).map(([n,x])=>`<section class="group inboxgroup">${n?`<button class="grouphead inboxgrouphead" onclick="toggleInboxGroup('${n}')">${ico(collapsedGroups.has(n)?'chevron':'down')}${n==='Pinned'?ico('pin'):''}${n}</button>`:''}${collapsedGroups.has(n)?'':treeRows(x)}</section>`).join('')||'<div class="empty">Nothing here yet.</div>'}
 function toggleInboxGroup(n){collapsedGroups.has(n)?collapsedGroups.delete(n):collapsedGroups.add(n);render()}
-function menu(e,items){let anchor=e.currentTarget;popupAtAnchor(items.map(([l,a])=>`<button onclick="closePop();${E(a)}">${E(l)}</button>`).join(''),anchor)}
+function menu(e,items){
+  const buttons=items.map(([label,action,icon])=>{
+    const handler=`onclick="closePop();${E(action)}"`;
+    return icon?menuAction(label,icon,handler):`<button type="button" ${handler}>${E(label)}</button>`;
+  });
+  return popupAtAnchor(buttons.join(''),e.currentTarget);
+}
 function cardMenu(e,i){let c=cget(i);menu(e,[['Add subtask',`addSub('${i}','sub')`],['Open',`openCard('${i}')`],[c.pin?'Unpin':'Pin',`setCard('${i}','pin',!${!!c.pin})`],['Move to…',`movePicker('${i}')`],['Upload attachment',`openCard('${i}');$('#attachfile').click()`],['Convert to '+(c.type==='Task'?'note':'task'),`convert('${i}','${c.type==='Task'?'Note':'Task'}')`],['Duplicate',`duplicate('${i}')`],[c.archived?'Unarchive':'Archive',`archiveCard('${i}')`],[c.deleted?'Restore':'Delete',`deleteCard('${i}')`]])}
 function priorityControl(c){let colors={Urgent:'#a23f57',High:'#c74742',Medium:'#ba831d',Low:'#426cca',None:'#999'};return `<button class="prioritybutton" aria-haspopup="listbox" aria-label="Priority" title="Priority: ${E(c.priority)}" onclick="priorityPopup(event,'${c.id}')" style="color:${colors[c.priority]||colors.None}">${ico('flag')}<span>${c.priority==='None'?'':E(c.priority)}</span></button>`}
 function priorityPopup(e,i){let colors={Urgent:'#a23f57',High:'#c74742',Medium:'#ba831d',Low:'#426cca',None:'#999'};showDrop(e.currentTarget,Object.keys(colors).map(x=>`<button onclick="closePop();setCard('${i}','priority','${x}')"><span class="rowflex"><span style="color:${colors[x]}">${ico('flag')}</span>${x}</span>${cget(i).priority===x?ico('check'):''}</button>`).join(''),'Priority')}
@@ -366,10 +421,29 @@ function weeklyCalendar(a){let start=new Date(calDate);start.setDate(start.getDa
 
 
 function sectionLabel(c){let col=bget(c.board)?.columns.find(x=>x.id===c.col);return [col?.name,c.section].filter(Boolean).join(' / ')||'—'}
-function viewSort(e){let b=bget(S.nav),f=fget(S.nav);menu(e,[[`Group by: ${b?(b.listGroup||'Column'):f?(f.homeGroup||'Content type'):currentInboxGroup()}`,b?'boardGroupMenu()':f?'homeGroupMenu()':'inboxGroupMenu()'],['Sort by: '+sort,'inboxOrderMenu()']])}
-function boardGroupMenu(){popupAtAnchor(['Column','Status','Priority','Type','None'].map(x=>`<button onclick="bget(S.nav).listGroup='${x}';closePop();commit()">${x}${(bget(S.nav).listGroup||'Column')===x?' ✓':''}</button>`).join(''),document.querySelector('[title="Group and sort"]'))}
-function homeGroupMenu(){popupAtAnchor(['Content type','Date','Priority','None'].map(x=>`<button onclick="fget(S.nav).homeGroup='${x}';closePop();commit()">${x}${(fget(S.nav).homeGroup||'Content type')===x?' ✓':''}</button>`).join(''),document.querySelector('[title="Group and sort"]'))}
-function viewOptions(e){let b=bget(S.nav),f=fget(S.nav),v=b?.view||S.views?.[S.nav]||'List';let choices=[];let html=`<div class="viewmenu">${choices.length?`<span class="menulabel">View</span><div class="viewchoices">${choices.map(x=>`<button class="${x===v?'active':''}" onclick="setView('${x}')">${ico(x==='Calendar'?'calendar':x==='Table'?'table':x==='Kanban'?'board':'tasks')}${x}</button>`).join('')}</div><div class="menusep"></div>`:''}<button onclick="closePop();hideDone=!hideDone;render()">${ico('check')} ${hideDone?'Show completed':'Hide completed'}</button><button onclick="closePop();bulk=!bulk;picks.clear();render()">${ico('tasks')} Select multiple</button>${b?`<div class="menusep"></div><button onclick="closePop();renameBoard()">${ico('settings')} Edit board</button><button onclick="toggleNavPin11('${b.id}')">${ico('pin')} ${b.navPinned?'Unpin board':'Pin board'}</button><button onclick="closePop();moveBoardDialog('${b.id}')">${ico('folder')} Move board</button><button onclick="closePop();addColumn()">${ico('plus')} Add column</button>`:''}${f?`<div class="menusep"></div><button onclick="closePop();editFolder('${f.id}')">Edit folder</button><button onclick="toggleNavPin11('${f.id}')">${ico('pin')} ${f.navPinned?'Unpin folder':'Pin folder'}</button><button onclick="event.stopPropagation();homeBlockPicker('${f.id}',document.querySelector('.mainhead .iconbtn:last-child'))">${ico('plus')} Add section</button><button onclick="closePop();newBoard('${f.id}')">${ico('plus')} Add board</button>`:''}</div>`;popupAtAnchor(html,e.currentTarget)}
+function viewSort(e){let b=bget(S.nav),f=fget(S.nav);menu(e,[[`Group by: ${b?(b.listGroup||'Column'):f?(f.homeGroup||'Content type'):currentInboxGroup()}`,b?'boardGroupMenu()':f?'homeGroupMenu()':'inboxGroupMenu()','list'],['Sort by: '+sort,'inboxOrderMenu()','sort']])}
+function boardGroupMenu(){popupAtAnchor(['Column','Status','Priority','Type','None'].map(x=>menuChoice(x,(bget(S.nav).listGroup||'Column')===x,`onclick="bget(S.nav).listGroup='${x}';closePop();commit()"`)).join(''),document.querySelector('[title="Group and sort"]'))}
+function homeGroupMenu(){popupAtAnchor(['Content type','Date','Priority','None'].map(x=>menuChoice(x,(fget(S.nav).homeGroup||'Content type')===x,`onclick="fget(S.nav).homeGroup='${x}';closePop();commit()"`)).join(''),document.querySelector('[title="Group and sort"]'))}
+function viewOptions(e){
+  const board=bget(S.nav),folder=fget(S.nav);
+  const actions=[
+    menuAction(hideDone?'Show completed':'Hide completed','check','onclick="closePop();hideDone=!hideDone;render()"'),
+    menuAction('Select multiple','tasks','onclick="closePop();bulk=!bulk;picks.clear();render()"')
+  ];
+  if(board)actions.push('<div class="menusep"></div>',
+    menuAction('Edit board','edit','onclick="closePop();renameBoard()"'),
+    menuAction(board.navPinned?'Unpin from sidebar':'Pin to sidebar','pin',`onclick="toggleNavPin11('${E(board.id)}')"`),
+    menuAction('Move board','folder',`onclick="closePop();moveBoardDialog('${E(board.id)}')"`),
+    menuAction('Add column','plus','onclick="closePop();addColumn()"')
+  );
+  if(folder)actions.push('<div class="menusep"></div>',
+    menuAction('Edit folder','edit',`onclick="closePop();editFolder('${E(folder.id)}')"`),
+    menuAction(folder.navPinned?'Unpin from sidebar':'Pin to sidebar','pin',`onclick="toggleNavPin11('${E(folder.id)}')"`),
+    menuAction('Add section','plus',`onclick="event.stopPropagation();homeBlockPicker('${E(folder.id)}',document.querySelector('.mainhead .iconbtn:last-child'))"`),
+    menuAction('Add board','plus',`onclick="closePop();newBoard('${E(folder.id)}')"`)
+  );
+  popupAtAnchor(`<div class="viewmenu">${actions.join('')}</div>`,e.currentTarget);
+}
 function setView(v){let b=bget(S.nav);if(b)b.view=v;else{S.views??={};S.views[S.nav]=v}closePop();commit()}
 function inlineAdd(){
   const field=$('#inlineadd');
@@ -383,7 +457,7 @@ function inlineAdd(){
   commit(inboxKind+' added'+(explicit?' to '+(board?.name||folder?.name||'Inbox'):S.nav==='today'&&inboxKind==='Task'&&!card.due?' to Inbox':''));
   $('#inlineadd')?.focus();
 }
-function inboxType(e){let old=$('#inlineadd')?.value||'';let apply=t=>{inboxKind=t;closePop();render();let x=$('#inlineadd');x.value=old;x.focus()};let p=popupAtAnchor(['Task','Note'].map(x=>`<button data-type="${x}">${ico(x==='Task'?'tasks':'note')} ${x}${inboxKind===x?' ✓':''}</button>`).join(''),e.currentTarget);p.querySelectorAll('[data-type]').forEach(x=>x.onclick=()=>apply(x.dataset.type))}
+function inboxType(e){let old=$('#inlineadd')?.value||'';let apply=t=>{inboxKind=t;closePop();render();let x=$('#inlineadd');x.value=old;x.focus()};let p=popupAtAnchor(['Task','Note'].map(x=>menuChoice(x,inboxKind===x,`data-type="${x}"`,x==='Task'?'tasks':'note')).join(''),e.currentTarget);p.querySelectorAll('[data-type]').forEach(x=>x.onclick=()=>apply(x.dataset.type))}
 function viewGroupRows(a,kind){if(kind==='Folder')return folderGroupRows(a);let groups=kind==='Date'?[['No Date',a.filter(c=>!c.due||c.type==='Note')],['Overdue',a.filter(c=>c.type==='Task'&&c.due&&c.due<day())],['Today',a.filter(c=>c.type==='Task'&&c.due===day())],['Upcoming',a.filter(c=>c.type==='Task'&&c.due>day())]]:kind==='Priority'?['Urgent','High','Medium','Low','None'].map(n=>[n,a.filter(c=>c.priority===n)]):kind==='Status'?['Not started','In progress','On hold','Completed','Notes'].map(n=>[n,a.filter(c=>(c.type==='Note'?'Notes':c.status)===n)]):kind==='Type'||kind==='Content type'?[['Tasks',a.filter(c=>c.type==='Task')],['Notes',a.filter(c=>c.type==='Note')]]:[['',a]];return groups.filter(([n,x])=>x.length).map(([n,x])=>groupRows(n,x)).join('')||'<div class="empty">Nothing here yet.</div>'}
 function groupRows(n,x,id=n){let key=S.nav+'|'+id;return `<section class="group inboxgroup">${n?`<button class="grouphead inboxgrouphead" data-group="${E(key)}" onclick="toggleInboxGroup(this.dataset.group)">${ico(collapsedGroups.has(key)?'chevron':'down')}${E(n)}</button>`:''}${collapsedGroups.has(key)?'':treeRows(x)}</section>`}
 function list(a,b){if(S.nav==='inbox'&&!search)return inboxList(a);if(b&&!search){if(b.listGroup&&b.listGroup!=='Column')return viewGroupRows(a,b.listGroup);return b.columns.map(col=>{let key=b.id+'|'+col.id;return `<section class="group inboxgroup" data-card-column="${E(col.id)}"><div class="rowflex"><button class="grouphead inboxgrouphead" data-group="${E(key)}" onclick="toggleInboxGroup(this.dataset.group)">${ico(collapsedGroups.has(key)?'chevron':'down')}<span class="dot" style="background:${E(col.color)}"></span>${E(col.name)}</button><span class="spacer"></span><button title="Add card" onclick="quick('${col.id}')">${ico('plus')}</button></div>${collapsedGroups.has(key)?'':groups(col,a.filter(c=>c.col===col.id)).map(([n,x])=>`<div class="card-drop-group" data-card-group="${E(n)}">${n?sectionHead11(col,n):''}${treeRows(x)}</div>`).join('')}</section>`}).join('')};if(search)return groupRows('Search results',a);if(S.nav==='today')return viewGroupRows(a,currentInboxGroup());if(S.nav==='all')return viewGroupRows(a,currentInboxGroup());return groupRows('',a)}
@@ -393,7 +467,20 @@ function home(f){let a=folderCards(f),links=normalLinks(f),blocks=[['goal','Proj
 function saveHomeLink(i,raw){let u=raw.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;try{let x=new URL(u);if(!x.hostname.includes('.')||!['http:','https:'].includes(x.protocol))throw 0}catch{return notify('Enter a valid web address')}let f=fget(i);f.links=normalLinks(f);f.links.push({name:u,url:u});commit();$('.linkentry input')?.focus()}
 function colourCol(i){let col=currentCol(i);let anchor=window.lastColumnAnchor||document.querySelector('.colhead button[title="Column settings"]');let preset=['#FF9FA9','#FFE986','#B9E489','#91E4E8','#A5B8F5','#D0A9EF'];let palette=[...new Set([...preset,...(S.columnColours||[]),...(col.color&&!preset.includes(col.color)&&col.color!=='transparent'?[col.color]:[])])];let html=`<div class="palettepop"><div class="paletteDots"><button class="nocolour ${col.color==='transparent'?'chosen':''}" title="No colour" aria-label="No colour" onclick="applyColColour('${i}','transparent')"></button>${palette.map(c=>`<button class="${col.color?.toUpperCase()===c.toUpperCase()?'chosen':''}" style="background:${E(c)}" title="${E(c)}" aria-label="${E(c)}" onclick="applyColColour('${i}','${E(c)}')"></button>`).join('')}<button class="addcolour" title="Add custom colour" onclick="$('.palettecustom').classList.remove('hidden');$('.palettecustom input[type=text]').focus()">+</button></div><form class="palettecustom hidden" onsubmit="event.preventDefault();applyColColour('${i}',this.elements.hex.value,true)"><input type="color" aria-label="Pick a colour" value="${/^#[0-9a-f]{6}$/i.test(col.color)?E(col.color):'#a28bc5'}" oninput="this.form.elements.hex.value=this.value.toUpperCase()"><input type="text" name="hex" aria-label="Custom hex colour" value="${/^#[0-9a-f]{6}$/i.test(col.color)?E(col.color.toUpperCase()):'#A28BC5'}" pattern="#[0-9a-fA-F]{6}" required oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value))this.form.querySelector('[type=color]').value=this.value"><button class="primary">Add</button></form></div>`;let p=popupAtAnchor(html,anchor);p.style.minWidth='0';p.style.width='max-content';p.style.maxWidth='calc(100vw - 16px)'}
 function applyColColour(i,c,custom=false){if(c!=='transparent'&&!/^#[a-f0-9]{6}$/i.test(c))return;let col=currentCol(i);if(!col)return;if(custom){S.columnColours??=[];c=c.toUpperCase();if(!S.columnColours.includes(c))S.columnColours.push(c)}col.color=c;closePop();commit()}
-function colMenu(e,i){window.lastColumnAnchor=e.currentTarget;menu(e,[['No grouping',`setMode('${i}','none')`],['Manual sections',`setMode('${i}','manual')`],['Group by status',`setMode('${i}','status')`],['Group by priority',`setMode('${i}','priority')`],['Group by content type',`setMode('${i}','type')`],['Rename column',`renameCol('${i}')`],['Column colour',`colourCol('${i}')`],['Move left',`moveCol('${i}',-1)`],['Move right',`moveCol('${i}',1)`]])}
+function colMenu(e,id){
+  window.lastColumnAnchor=e.currentTarget;
+  menu(e,[
+    ['No grouping',`setMode('${id}','none')`,'list'],
+    ['Manual sections',`setMode('${id}','manual')`,'bullets'],
+    ['Group by status',`setMode('${id}','status')`,'check'],
+    ['Group by priority',`setMode('${id}','priority')`,'flag'],
+    ['Group by content type',`setMode('${id}','type')`,'note'],
+    ['Rename column',`renameCol('${id}')`,'edit'],
+    ['Column colour',`colourCol('${id}')`,'palette'],
+    ['Move left',`moveCol('${id}',-1)`,'left'],
+    ['Move right',`moveCol('${id}',1)`,'right']
+  ]);
+}
 function datePopup(e,i,delta=0){let c=cget(i),a=e?.currentTarget||$('.datebutton');if(!delta)pickerMonth=c.due?new Date(c.due+'T12:00:00'):new Date();else pickerMonth=new Date(pickerMonth.getFullYear(),pickerMonth.getMonth()+delta,1);let d=new Date(pickerMonth.getFullYear(),pickerMonth.getMonth(),1),offset=(d.getDay()+6)%7,days=new Date(pickerMonth.getFullYear(),pickerMonth.getMonth()+1,0).getDate(),count=Math.ceil((offset+days)/7)*7;d.setDate(1-offset);let html=`<div class="datepop"><div class="quickdates"><button onclick="chooseDate('${i}','${day()}')">Today</button><button onclick="chooseDate('${i}','${rel(1)}')">Tomorrow</button><button onclick="chooseDate('${i}','${rel(7)}')">+7 days</button></div><div class="rowflex"><button aria-label="Previous month" onclick="datePopup(null,'${i}',-1)">‹</button><strong style="flex:1;text-align:center">${pickerMonth.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</strong><button aria-label="Next month" onclick="datePopup(null,'${i}',1)">›</button></div><div class="dategrid">${['M','T','W','T','F','S','S'].map(x=>`<small>${x}</small>`).join('')}${Array.from({length:count},(_,j)=>{let t=new Date(d);t.setDate(t.getDate()+j);let k=day(t);return `<button class="${k===c.due?'pickeddate':''} ${t.getMonth()!==pickerMonth.getMonth()?'muted':''}" aria-label="${k}" onclick="chooseDate('${i}','${k}')">${t.getDate()}</button>`}).join('')}</div><button class="clear-date" onclick="chooseDate('${i}','')">Clear date</button></div>`;let p=showDrop(a,html,'Choose due date');p.classList.add('date-menu');p.style.width='260px';p.style.minWidth='0';let r=a.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-8))+'px'}
 
 
@@ -420,7 +507,35 @@ for(let x of [...S.folders,...S.boards]){let m=leadingEmoji(x.name);if(m){x.name
 // v0.7: shared interaction, filing and modular homepages.
 let filing=false;
 function fileButton(c){return `<button class="filedest" title="Move to folder or board" aria-label="File ${E(c.title)}" onclick="event.stopPropagation();movePicker('${c.id}',event)">${ico('folder')}<span>Move to</span>${ico('down')}</button>`}
-function cardMenu(e,i){let c=cget(i);if(!c)return;let items=[['Add subtask',()=>addSub(i,'sub')],['Open',()=>openCard(i)],[c.pin?'Unpin':'Pin',()=>setCard(i,'pin',!c.pin)],['Move to…',()=>movePicker(i,{currentTarget:e.currentTarget})],['Upload attachment',()=>{openCard(i);$('#attachfile').click()}],['Convert to '+(c.type==='Task'?'note':'task'),()=>convert(i,c.type==='Task'?'Note':'Task')],['Duplicate',()=>duplicate(i)],[c.archived?'Unarchive':'Archive',()=>archiveCard(i)],[c.deleted?'Restore':'Delete',()=>deleteCard(i)]];if(c.type==='Task'&&!c.deleted&&!c.archived){items.push(['Make subtask of…',()=>chooseTaskParent(i)]);if(parentOf(i))items.push(['Move to top level',()=>moveTaskParent(i,'')]);}let target=e.currentTarget;let p=popupAtAnchor(items.map(([n],j)=>`<button data-action="${j}">${E(n)}</button>`).join(''),target);if(e.type==='contextmenu'){p.style.left=Math.max(8,Math.min(e.clientX,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(e.clientY,innerHeight-p.offsetHeight-8))+'px'}p.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{closePop();if(+b.dataset.action===3){movePicker(i,{currentTarget:target});return}items[+b.dataset.action][1]()})}
+function cardMenu(e,id){
+  const card=cget(id),anchor=e.currentTarget;
+  if(!card)return;
+  const items=[
+    ['Add subtask','plus',()=>addSub(id,'sub')],
+    ['Open','right',()=>openCard(id)],
+    [card.pin?'Unpin':'Pin','pin',()=>setCard(id,'pin',!card.pin)],
+    ['Move to…','folder',()=>movePicker(id,{currentTarget:anchor})],
+    ['Upload attachment','paperclip',()=>{openCard(id);$('#attachfile').click()}],
+    [card.type==='Task'?'Convert to note':'Convert to task',card.type==='Task'?'note':'tasks',()=>convert(id,card.type==='Task'?'Note':'Task')],
+    ['Duplicate','duplicate',()=>duplicate(id)],
+    [card.archived?'Unarchive':'Archive',card.archived?'restore':'archive',()=>archiveCard(id)]
+  ];
+  if(card.type==='Task'&&!card.deleted&&!card.archived){
+    items.push(['Make subtask of…','subtask',()=>chooseTaskParent(id)]);
+    if(parentOf(id))items.push(['Move to top level','up',()=>moveTaskParent(id,'')]);
+  }
+  items.push(card.deleted?['Restore','restore',()=>deleteCard(id)]:['Delete','trash',()=>deleteCard(id),true]);
+  const popup=popupAtAnchor(items.map(([label,icon,action,danger],index)=>
+    menuAction(label,icon,`data-action="${index}"`,danger)).join(''),anchor);
+  if(e.type==='contextmenu'){
+    popup.style.left=Math.max(8,Math.min(e.clientX,innerWidth-popup.offsetWidth-8))+'px';
+    popup.style.top=Math.max(8,Math.min(e.clientY,innerHeight-popup.offsetHeight-8))+'px';
+  }
+  popup.querySelectorAll('[data-action]').forEach(button=>button.onclick=()=>{
+    closePop();
+    items[Number(button.dataset.action)][2]();
+  });
+}
 document.addEventListener('keydown',e=>{let row=e.target.closest('[data-rowid]');if(!row||e.target!==row)return;if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();cardMenu({currentTarget:row},row.dataset.rowid)}else if(e.key==='Enter'){e.preventDefault();openCard(row.dataset.rowid)}});
 // Outside click closes the detail pane; opening another card or using a popover must not dismiss it.
 document.addEventListener('click',e=>{if(!selected||full||e.target.closest('.editor,#pop,.item,.kcard,.ksub,.datatable tr,.calitem,.event,.weekevent,.side,button,input,textarea,select,[contenteditable]'))return;if(e.target.closest('.main')){selected='';full=false;render()}});
@@ -428,7 +543,7 @@ let origMoveDestination=moveDestination;moveDestination=function(i,b,f){if(filin
 // Native drag handles and accessible move controls use the same ordering data.
 const blockTypes=[['header','Heading'],['text','Text box'],['quote','Quote'],['link','Link'],['table','Table'],['links','Important links'],['tasks','Task list'],['notes','Notes'],['boards','Board shortcuts']];
 function homeBlocks(f){if(!Array.isArray(f.blocks)){f.blocks=[];if(f.goalVisible??!!f.goal)f.blocks.push({id:id(),kind:'header',body:'Project goal'},{id:id(),kind:'text',body:f.goal||''});if(f.milestoneVisible??!!f.milestone)f.blocks.push({id:id(),kind:'header',body:'Next milestone'},{id:id(),kind:'quote',body:f.milestone||''});for(let x of f.customSections||[]){if(x.name)f.blocks.push({id:id(),kind:'header',body:x.name});f.blocks.push({id:id(),kind:'text',body:x.body||''})}f.blocks.push({id:id(),kind:'links',links:normalLinks(f)},{id:id(),kind:'tasks'},{id:id(),kind:'notes'});save()}return f.blocks}
-function homeBlockPicker(i,anchor){let p=popupAtAnchor(blockTypes.map(([k,n])=>`<button data-kind="${k}">${E(n)}</button>`).join(''),anchor);p.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{let k=b.dataset.kind;let f=fget(i);snapshot();homeBlocks(f).push({id:id(),kind:k,body:'',url:'',name:'',cells:[['Heading 1','Heading 2'],['','']]});closePop();commit();let z=document.querySelector('.home .block:last-of-type');z?.querySelector('input,textarea,[contenteditable]')?.focus()})}
+function homeBlockPicker(i,anchor){let p=popupAtAnchor(blockTypes.map(([k,n])=>menuAction(n,{header:'edit',text:'note',quote:'bullets',link:'link',table:'table',links:'link',tasks:'tasks',notes:'note',boards:'board'}[k],`data-kind="${k}"`)).join(''),anchor);p.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{let k=b.dataset.kind;let f=fget(i);snapshot();homeBlocks(f).push({id:id(),kind:k,body:'',url:'',name:'',cells:[['Heading 1','Heading 2'],['','']]});closePop();commit();let z=document.querySelector('.home .block:last-of-type');z?.querySelector('input,textarea,[contenteditable]')?.focus()})}
 function blockBy(i,j){return homeBlocks(fget(i)).find(b=>b.id===j)}
 function blockEdit(i,j,k,v){let b=blockBy(i,j);if(b){b[k]=v;save()}}
 function blockMove(i,j,n){let a=homeBlocks(fget(i)),x=a.findIndex(b=>b.id===j),y=x+n;if(x<0||y<0||y>=a.length)return;snapshot();[a[x],a[y]]=[a[y],a[x]];commit()}
@@ -461,7 +576,7 @@ function inlineMD(s){let out='',last=0;let re=/\[([^\]\n]+)\]\((https?:\/\/[^\s)
 function titleHTML(s){return inlineMD(String(s||'')).replace(/<a /g,'<a onclick="event.stopPropagation()" ')}
 function markdownBody(s){let out=[],mode='',close=()=>{if(mode)out.push('</'+mode+'>');mode=''};for(let line of String(s||'').replace(/\r\n?/g,'\n').split('\n')){let m=line.match(/^\s*(▫|▪|[-*+]\s+\[[ xX]\])\s*(.*)$/);if(m){close();if(m[2].trim())out.push(`<div class="inlinecheck"><input type="checkbox" contenteditable="false" ${m[1]==='▪'||/\[[xX]\]/.test(m[1])?'checked':''}> <span>${inlineMD(m[2])}</span></div>`);continue}m=line.match(/^\s*(?:[-*+•]\s+)(.*)$/);let n=line.match(/^\s*\d+[.)]\s+(.*)$/);if(m||n){let k=m?'ul':'ol';if(mode!==k){close();out.push('<'+k+'>');mode=k}out.push('<li>'+inlineMD((m||n)[1])+'</li>');continue}close();let h=line.match(/^(#{1,6})\s+(.*)$/);if(h){let k=h[1].length;out.push(`<h${k}>${inlineMD(h[2])}</h${k}>`)}else if(line.startsWith('> '))out.push('<blockquote>'+inlineMD(line.slice(2))+'</blockquote>');else out.push(line?'<div>'+inlineMD(line)+'</div>':'<div><br></div>')}close();return s?out.join(''):''}
 function autoBlock(el){el.style.height='auto';el.style.height=el.scrollHeight+'px'}
-function blockActions(e,i,j){e.stopPropagation();let p=popupAtAnchor(`<button data-m="-1">Move up</button><button data-m="1">Move down</button><button data-remove="1">Remove block</button>`,e.currentTarget);p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{closePop();blockMove(i,j,+b.dataset.m)});p.querySelector('[data-remove]').onclick=()=>{closePop();blockRemove(i,j)}}
+function blockActions(e,i,j){e.stopPropagation();let p=popupAtAnchor(menuAction('Move up','up','data-m="-1"')+menuAction('Move down','downArrow','data-m="1"')+menuAction('Remove block','trash','data-remove',true),e.currentTarget);p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{closePop();blockMove(i,j,+b.dataset.m)});p.querySelector('[data-remove]').onclick=()=>{closePop();blockRemove(i,j)}}
 function tagValues(c){return [...new Set(String(c.tags||'').split(',').map(x=>x.trim()).filter(Boolean))]}
 function tagUI(c){return `<div class="tagline tagchips">${ico('tag')}${tagValues(c).map(t=>`<button class="tagchip" title="Find items tagged ${E(t)}" data-tag="${E(t)}" onclick="showTag(this.dataset.tag)">${E(t)}</button>`).join('')}<button class="addtag" onclick="tagPicker(event,'${c.id}')">${tagValues(c).length?'+':'Add tags…'}</button></div>`}
 function showTag(t){selected='';full=false;search='#'+t;render()}
@@ -509,7 +624,7 @@ function sectionHead11(col,n){if(!n)return '<div class="sectionhead"></div>';if(
 function renameSection11(i,n){let col=currentCol(i);if(!col)return;textDialog('Rename section',n,v=>{v=v.trim();if(!v||v===n)return;if(col.sections.includes(v)){notify('A section with this name already exists');return}snapshot();col.sections=col.sections.map(x=>x===n?v:x);for(let {card:c} of walkCards())if(c.board===S.nav&&c.col===i&&c.section===n)c.section=v;commit('Section renamed')},'Save')}
 function toggleNavPin11(i){let x=bget(i)||fget(i);if(!x)return;snapshot();x.navPinned=!x.navPinned;closePop();commit(x.navPinned?'Pinned to sidebar':'Unpinned from sidebar')}
 function calendarModeButton11(){return `<button class="calmode11" aria-label="Calendar view" aria-haspopup="menu" onclick="calendarModeMenu11(event)">${E(calMode)}${ico('down')}</button>`}
-function calendarModeMenu11(e){let p=popupAtAnchor(['Monthly','Weekly','Agenda'].map(x=>`<button role="menuitemradio" aria-checked="${x===calMode}" data-mode="${x}">${x}${x===calMode?ico('check'):''}</button>`).join(''),e.currentTarget);p.classList.add('calmodepop11');p.style.minWidth=Math.max(120,e.currentTarget.offsetWidth)+'px';let r=e.currentTarget.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.right-p.offsetWidth,innerWidth-p.offsetWidth-8))+'px';p.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{calMode=b.dataset.mode;closePop();render()})}
+function calendarModeMenu11(e){let p=popupAtAnchor(['Monthly','Weekly','Agenda'].map(x=>`<button type="button" class="menu-choice" role="menuitemradio" aria-checked="${x===calMode}" data-mode="${x}"><span>${x}</span>${x===calMode?ico('check'):''}</button>`).join(''),e.currentTarget);p.classList.add('calmodepop11');p.style.minWidth=Math.max(120,e.currentTarget.offsetWidth)+'px';let r=e.currentTarget.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.right-p.offsetWidth,innerWidth-p.offsetWidth-8))+'px';p.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{calMode=b.dataset.mode;closePop();render()})}
 function normalizeViews11(){for(let b of S.boards)if(b.view==='Table')b.view='List';for(let k of Object.keys(S.views||{}))if(S.views[k]==='Table')S.views[k]='List';if(S.inboxView==='Table')S.inboxView='List'}
 const priorRender11=render;render=function(){normalizeViews11();priorRender11();let w=$('.weekwrap');if(w&&w.scrollLeft<0)w.scrollLeft=0};
 // One palette component for tag and accent colours; retain custom swatches for reuse.
@@ -518,7 +633,7 @@ function wirePalette11(root,onChange=()=>{}){let field=root.querySelector('.colo
 function editTag10(t){dialog('Edit tag',`<div class="tagdialog11"><p class="muted">Changes apply to this tag throughout the workspace.</p><label>Name<input name="tagname" required value="${E(t)}"></label>${palette11(tagColour10(t)||S.accent)}</div>`,f=>{let n=f.elements.tagname.value.trim(),v=f.elements.hex.value;if(!n||n.includes(',')||!/^#[0-9a-f]{6}$/i.test(v)){notify('Enter a valid tag name and colour');return}let existing=walkCards().some(x=>tagValues(x.card).includes(n))||Object.keys(S.tagColors||{}).includes(n);if(n!==t&&existing){notify('A tag with that name already exists');return}snapshot();for(let {card:c} of walkCards())if(tagValues(c).includes(t))c.tags=[...new Set(tagValues(c).map(x=>x===t?n:x))].join(', ');let colours=Object.fromEntries(Object.entries(S.tagColors||{}).filter(([k])=>k!==t));Object.defineProperty(colours,n,{value:v,enumerable:true,configurable:true,writable:true});S.tagColors=colours;closePop();commit('Tag updated')});wirePalette11($('#pop form'))}
 const prevSettings11=settings;settings=function(){prevSettings11();let el=$('.accentpreview');if(el){el.innerHTML=palette11(S.accent);let label=el.querySelector('.colourfield11>div');if(label)label.remove();wirePalette11(el,v=>updateAccent(v));el.style.width='auto'}};
 // Context actions for sidebar records as well as task rows; pointer hold on touch.
-function navContext11(e,el){let m=el.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/);let x=m&&(bget(m[1])||fget(m[1]));if(!x)return false;e.preventDefault();let p=popupAtAnchor(`<button data-pin>${ico('pin')} ${x.navPinned?'Unpin':'Pin to sidebar'}</button>`,el);p.querySelector('[data-pin]').onclick=()=>toggleNavPin11(x.id);return true}
+function navContext11(e,el){let m=el.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/);let x=m&&(bget(m[1])||fget(m[1]));if(!x)return false;e.preventDefault();let p=popupAtAnchor(menuAction(x.navPinned?'Unpin from sidebar':'Pin to sidebar','pin','data-pin'),el);p.querySelector('[data-pin]').onclick=()=>toggleNavPin11(x.id);return true}
 document.addEventListener('contextmenu',e=>{let el=e.target.closest('.side .nav');if(el)navContext11(e,el);let row=e.target.closest('[data-rowid]');if(row&&!row.hasAttribute('oncontextmenu')){e.preventDefault();cardMenu({currentTarget:row,type:'contextmenu',clientX:e.clientX,clientY:e.clientY},row.dataset.rowid)}});
 
 // v0.12: Google Calendar uses short-lived browser access tokens, never saved in Workspace data.
@@ -702,7 +817,7 @@ function reorderSpaceBoard(sourceId,targetId,after){
   commit('Board moved');
   return true;
 }
-const oldNavContext13=navContext11;navContext11=function(e,el){let m=el.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/),b=m&&bget(m[1]);if(!b)return oldNavContext13(e,el);e.preventDefault();let p=popupAtAnchor(`<button data-pin>${ico('pin')} ${b.navPinned?'Unpin':'Pin to sidebar'}</button><button data-move>${ico('folder')} Move board</button>`,el);p.querySelector('[data-pin]').onclick=()=>toggleNavPin11(b.id);p.querySelector('[data-move]').onclick=()=>moveBoardDialog(b.id);return true};
+const oldNavContext13=navContext11;navContext11=function(e,el){let m=el.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/),b=m&&bget(m[1]);if(!b)return oldNavContext13(e,el);e.preventDefault();let p=popupAtAnchor(menuAction(b.navPinned?'Unpin from sidebar':'Pin to sidebar','pin','data-pin')+menuAction('Move board','folder','data-move'),el);p.querySelector('[data-pin]').onclick=()=>toggleNavPin11(b.id);p.querySelector('[data-move]').onclick=()=>moveBoardDialog(b.id);return true};
 function eligibleBoards13(f){let ids=new Set([f.id]),size=-1;while(size!==ids.size){size=ids.size;for(let x of S.folders)if(ids.has(x.parent||x.folder))ids.add(x.id)}return S.boards.filter(b=>ids.has(b.folder))}
 function chooseHomeBoards13(fid,bid){let f=fget(fid),b=blockBy(fid,bid);if(!f||!b)return;let choices=eligibleBoards13(f);dialog('Choose boards',`<div class="boardpick13">${choices.length?choices.map(x=>`<label><input type="checkbox" name="board" value="${E(x.id)}" ${(b.boardIds||[]).includes(x.id)?'checked':''}>${E(x.emoji?x.emoji+' ':'')}${E(x.name)}</label>`).join(''):'<p class="muted">No boards in this folder yet.</p>'}</div>`,form=>{snapshot();b.boardIds=[...form.querySelectorAll('[name=board]:checked')].map(x=>x.value);closePop();commit()},'Save')}
 const baseBlock13=blockInner;blockInner=function(f,b){if(b.kind!=='boards')return baseBlock13(f,b);let ids=new Set(eligibleBoards13(f).map(x=>x.id));let boards=(b.boardIds||[]).filter(x=>ids.has(x)).map(bget).filter(Boolean);return `<div class="homeboardlist13">${boards.map(x=>`<button class="homeboard13" onclick="nav('${x.id}')">${x.emoji?E(x.emoji):ico('board')}<span>${E(x.name)}</span></button>`).join('')}</div><button class="boardchoose13" onclick="chooseHomeBoards13('${f.id}','${b.id}')">${ico('plus')} ${boards.length?'Edit board shortcuts':'Choose boards'}</button>`};
@@ -787,11 +902,33 @@ function descendants14(fid){let ids=new Set([fid]),n=-1;while(n!==ids.size){n=id
 function deleteStructure14(kind,key,extra=''){let board=bget(key),folder=fget(key),col=board?.columns.find(x=>x.id===extra),name=kind==='folder'?folder?.name:kind==='board'?board?.name:kind==='column'?col?.name:extra;if(!name)return;let folders=[],boards=[],cards=[],section=null,column=null;if(kind==='folder'){let fids=descendants14(key);folders=S.folders.filter(f=>fids.has(f.id));boards=S.boards.filter(b=>fids.has(b.folder));let bids=new Set(boards.map(b=>b.id));cards=S.cards.filter(c=>bids.has(c.board)||(!c.board&&fids.has(c.folder)))}else if(kind==='board'){boards=[board];cards=S.cards.filter(c=>c.board===key)}else if(kind==='column'){if(board.columns.length===1){notify('Keep at least one column in a board. Delete the board instead.');return}column={board:key,index:board.columns.indexOf(col),data:col};cards=S.cards.filter(c=>c.board===key&&c.col===extra)}else if(kind==='section'){let [cid,n]=JSON.parse(extra);col=board?.columns.find(c=>c.id===cid);if(!col?.sections.includes(n))return;name=n;section={board:key,col:cid,index:col.sections.indexOf(n),name:n};cards=S.cards.filter(c=>c.board===key&&c.col===cid&&c.section===n)}let total=cards.reduce((n,c)=>n+walkCards([c]).length,0);dialog('Delete '+kind,`<p>Move <strong>${E(name)}</strong>${total?' and '+total+' task'+(total===1?' or note':'s and notes'):''} to Trash?</p><p class="muted" style="margin-top:10px">${kind==='folder'?'All contained boards and homepage content will also be moved. ':''}You can restore them from Trash. Nothing is permanently deleted.</p>`,()=>{snapshot();structureTrash14().push({id:id(),kind,name,folders,boards,cards,section,column});let fi=new Set(folders.map(x=>x.id)),bi=new Set(boards.map(x=>x.id)),ci=new Set(cards.map(x=>x.id));S.folders=S.folders.filter(x=>!fi.has(x.id));S.boards=S.boards.filter(x=>!bi.has(x.id));S.cards=S.cards.filter(x=>!ci.has(x.id));if(section)col.sections=col.sections.filter(x=>x!==section.name);if(column)board.columns=board.columns.filter(x=>x.id!==extra);if(fi.has(S.nav)||bi.has(S.nav))S.nav='inbox';selected='';full=false;closePop();commit('Moved to Trash')},'Move to Trash')}
 function restoreStructure14(key){let t=structureTrash14().find(x=>x.id===key);if(!t)return;let fi=new Set(t.folders.map(x=>x.id));if(t.boards.some(b=>!fget(b.folder)&&!fi.has(b.folder))||t.folders.some(f=>(f.parent||f.folder)&&!fi.has(f.parent||f.folder)&&!fget(f.parent||f.folder))){notify('Restore the original folder first');return}let b=t.section?bget(t.section.board):t.column?bget(t.column.board):null,c=t.section?b?.columns.find(x=>x.id===t.section.col):null;if((t.section&&!c)||(t.column&&!b)){notify('Restore the original board or column first');return}if(t.section&&c.sections.includes(t.section.name)){notify('A section with this name already exists. Rename it before restoring.');return}if(t.folders.some(f=>fget(f.id))||t.boards.some(b=>bget(b.id))||t.cards.some(c=>walkCards([c]).some(x=>cget(x.card.id)))||t.column&&b.columns.some(x=>x.id===t.column.data.id)){notify('Cannot restore: conflicting record ID');return}snapshot();S.folders.push(...t.folders);S.boards.push(...t.boards);S.cards.push(...t.cards);if(t.section)c.sections.splice(t.section.index,0,t.section.name);if(t.column)b.columns.splice(t.column.index,0,t.column.data);S.structureTrash14=structureTrash14().filter(x=>x.id!==key);commit('Restored '+t.name)}
 const oldList14=list;list=function(a,b){let h=oldList14(a,b);if(S.nav!=='trash'||search)return h;let ts=structureTrash14();return (ts.length?`<section class="trashstructures14"><h2>Folders, boards and sections</h2>${ts.map(t=>`<div class="trashentry14">${ico(t.kind==='folder'?'folder':t.kind==='board'?'board':'note')}<div title="${E(t.name)}">${E(t.name)}<small>${E(t.kind[0].toUpperCase()+t.kind.slice(1))}</small></div><button onclick="restoreStructure14('${E(t.id)}')">Restore</button></div>`).join('')}</section><h2>Tasks and notes</h2>`:'')+h};
-const oldOptions14=viewOptions;viewOptions=function(e){oldOptions14(e);let x=bget(S.nav)||fget(S.nav),p=$('.viewmenu');if(!x||!p)return;let k=bget(x.id)?'board':'folder',btn=document.createElement('button');btn.className='danger14';if(k==='board')btn.innerHTML=ico('trash')+' Delete board';else btn.textContent='Delete folder';btn.onclick=()=>deleteStructure14(k,x.id);p.append(btn)};
-const oldContext14=navContext11;navContext11=function(e,el){let r=oldContext14(e,el),m=el.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/),x=m&&(bget(m[1])||fget(m[1]));if(x&&$('.menu')){let k=bget(x.id)?'board':'folder',btn=document.createElement('button');btn.className='danger14';if(k==='board')btn.innerHTML=ico('trash')+' Delete board';else btn.textContent='Delete folder';btn.onclick=()=>deleteStructure14(k,x.id);$('.menu').append(btn)}return r};
-const oldColMenu14=colMenu;colMenu=function(e,i){oldColMenu14(e,i);let p=$('.menu'),b=bget(S.nav);if(!p||!b)return;let btn=document.createElement('button');btn.className='danger14';btn.textContent='Delete column';btn.onclick=()=>deleteStructure14('column',b.id,i);p.append(btn)};
+const oldOptions14=viewOptions;
+viewOptions=function(e){
+  oldOptions14(e);
+  const board=bget(S.nav),folder=fget(S.nav),panel=$('.viewmenu');
+  if(!panel||(!board&&!folder))return;
+  const kind=board?'board':'folder',record=board||folder;
+  insertMenuAction(panel,'Delete '+kind,'trash',()=>deleteStructure14(kind,record.id),true);
+};
+const oldContext14=navContext11;
+navContext11=function(e,element){
+  const opened=oldContext14(e,element);
+  if(!opened)return opened;
+  const id=element.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/)?.[1];
+  const kind=bget(id)?'board':'folder';
+  insertMenuAction($('.menu'),'Delete '+kind,'trash',()=>deleteStructure14(kind,id),true);
+  return opened;
+};
+const oldColMenu14=colMenu;
+colMenu=function(e,id){
+  oldColMenu14(e,id);
+  const popup=$('.menu'),board=bget(S.nav);
+  if(!popup||!board)return;
+  insertMenuAction(popup,'Delete column','trash',()=>deleteStructure14('column',board.id,id),true);
+  positionPopup(popup,e.currentTarget);
+};
 const oldSection14=sectionHead11;sectionHead11=function(c,n){let h=oldSection14(c,n);if(!n||c.mode!=='manual'||!c.sections.includes(n))return h;return h.replace(/<\/div>$/,`<button type="button" class="sectionmore14" title="Section options" aria-label="Section options" data-col="${E(c.id)}" data-section="${E(n)}" onclick="sectionMenu14(event,this)">${ico('more')}</button></div>`)};
-function sectionMenu14(e,el){e.stopPropagation();let cid=el.dataset.col,n=el.dataset.section,b=bget(S.nav);let p=popupAtAnchor('<button data-rename>Rename section</button><button class="danger14" data-delete>Delete section</button>',el);p.querySelector('[data-rename]').onclick=()=>{closePop();renameSection11(cid,n)};p.querySelector('[data-delete]').onclick=()=>deleteStructure14('section',b.id,JSON.stringify([cid,n]))}
+function sectionMenu14(e,el){e.stopPropagation();let cid=el.dataset.col,n=el.dataset.section,b=bget(S.nav);let p=popupAtAnchor(menuAction('Rename section','edit','data-rename')+menuAction('Delete section','trash','data-delete',true),el);p.querySelector('[data-rename]').onclick=()=>{closePop();renameSection11(cid,n)};p.querySelector('[data-delete]').onclick=()=>deleteStructure14('section',b.id,JSON.stringify([cid,n]))}
 // Keep the existing data format and accept board shortcut blocks in exported JSON.
 
 let lastPage14='';const renderBefore14=render;render=function(){let k=search?'search:'+search:S.nav;let old=$('.content'),scroll=old&&k===lastPage14?old.scrollTop:0,week=$('.weekwrap'),weekX=week&&k===lastPage14?week.scrollLeft:0;renderBefore14();lastPage14=k;let next=$('.content');if(next)next.scrollTop=scroll;let w=$('.weekwrap');if(w)w.scrollLeft=weekX||0;document.querySelectorAll('.item[data-rowid] .title').forEach(el=>{let c=cget(el.closest('[data-rowid]').dataset.rowid);if(c)el.title=el.querySelector('.rowtitle')?.textContent||c.title});document.querySelectorAll('.side .tree .nav').forEach(el=>{let t=el.querySelector('span:last-child');if(t)el.title=t.textContent})};
@@ -1096,17 +1233,13 @@ function appendFolderActions(menu,folder){
   const visible=visibleSpaceFolders();
   const index=visible.indexOf(folder);
   const items=[
-    ['Move up',index>0,()=>moveFolderStep(folder.id,-1)],
-    ['Move down',index>=0&&index+1<visible.length,()=>moveFolderStep(folder.id,1)],
-    ['Archive folder',true,()=>setSpaceFolderArchived(folder.id,true)]
+    ['Move up','up',index>0,()=>moveFolderStep(folder.id,-1)],
+    ['Move down','downArrow',index>=0&&index+1<visible.length,()=>moveFolderStep(folder.id,1)],
+    ['Archive folder','archive',true,()=>setSpaceFolderArchived(folder.id,true)]
   ];
-  for(const [label,show,action] of items){
+  for(const [label,icon,show,action] of items){
     if(!show)continue;
-    const button=document.createElement('button');
-    button.type='button';
-    button.textContent=label;
-    button.onclick=()=>{closePop();action()};
-    menu.insertBefore(button,menu.querySelector('.danger14'));
+    insertMenuAction(menu,label,icon,()=>{closePop();action()},false,menu.querySelector('.danger14'));
   }
 }
 function setSpaceBoardArchived(key,archived){
@@ -1126,24 +1259,23 @@ function setSpaceBoardArchived(key,archived){
 }
 function appendArchiveBoardAction(menu,board){
   if(!menu||!board||board.boardArchived===true)return;
-  menu.classList.add('board-actions');
-  const button=document.createElement('button');
-  button.type='button';
-  button.innerHTML=ico('archive')+' Archive board';
-  button.onclick=()=>setSpaceBoardArchived(board.id,true);
-  menu.insertBefore(button,menu.querySelector('.danger14'));
+  insertMenuAction(menu,'Archive board','archive',()=>setSpaceBoardArchived(board.id,true),false,menu.querySelector('.danger14'));
 }
 const folderViewOptions=viewOptions,folderNavContext=navContext11,archiveList=list;
 viewOptions=function(event){
   folderViewOptions(event);
-  appendFolderActions($('.viewmenu'),fget(S.nav));
-  appendArchiveBoardAction($('.viewmenu'),bget(S.nav));
+  const menu=$('.viewmenu');
+  appendFolderActions(menu,fget(S.nav));
+  appendArchiveBoardAction(menu,bget(S.nav));
+  if(menu)positionPopup(menu.closest('.menu'),event.currentTarget);
 };
 navContext11=function(event,button){
   const result=folderNavContext(event,button);
   const id=button.getAttribute('onclick')?.match(/^nav\('([^']+)'\)/)?.[1];
-  appendFolderActions($('.menu'),fget(id));
-  appendArchiveBoardAction($('.menu'),bget(id));
+  const menu=result&&$('.menu');
+  appendFolderActions(menu,fget(id));
+  appendArchiveBoardAction(menu,bget(id));
+  if(menu)positionPopup(menu,button);
   return result;
 };
 list=function(cards,board){

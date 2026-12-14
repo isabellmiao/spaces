@@ -97,7 +97,13 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,[
 .settingspane .appearance15 .palettecustom{min-width:0;flex-wrap:wrap}
 @media(max-width:760px){.mainhead{padding:12px 14px 12px;min-height:62px}.mainhead h1,.mainhead .navheader+h1{font-size:24px!important}.side.mobileopen .nav{height:36px;min-height:36px;gap:10px}.side.mobileopen .nav span:last-child:not(.ico):not(.railbadge12){line-height:18px}}
 
-.spaces-gate{position:fixed;inset:0;z-index:100;background:#f8f6fa;display:grid;place-items:center;padding:20px}.spaces-gate-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 70px #2921311a;padding:28px}.spaces-gate-logo{width:42px;height:42px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;margin-bottom:18px}.spaces-gate h1{font-size:26px;margin-bottom:9px}.spaces-gate p{line-height:1.55;margin:8px 0;color:var(--muted)}.spaces-gate .primary{width:100%;margin-top:14px;padding:11px}.spaces-account{display:flex;align-items:center;gap:9px;min-width:0}.spaces-account img{width:30px;height:30px;border-radius:50%}.spaces-account span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spaces-status{display:inline-flex;align-items:center;gap:6px}.spaces-status:before{content:'';width:7px;height:7px;border-radius:50%;background:#aaa}.spaces-status.ok:before{background:#4d9b68}.spaces-status.warn:before{background:#c49345}.spaces-security-note{font-size:12px;line-height:1.45;margin-top:8px}.drivepreview{width:min(900px,92vw);height:min(75vh,760px);padding:0;overflow:hidden}.drivepreview iframe{width:100%;height:calc(100% - 52px);border:0}.drivepreview .modalhead{height:52px;padding:0 15px;margin:0;border-bottom:1px solid var(--line)}.attachmentrow .drivebadge{font-size:10px;color:var(--muted);flex:none}
+.spaces-gate{position:fixed;inset:0;z-index:100;background:#f8f6fa;display:grid;place-items:center;padding:20px}.spaces-gate-content{width:min(380px,100%);text-align:center}
+.spaces-gate-dots{display:flex;justify-content:center;gap:7px;margin-top:14px}
+.spaces-gate-dots span{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.4;animation:spaces-loading-dot 1.2s ease-in-out infinite}
+.spaces-gate-dots span:nth-child(2){animation-delay:.15s}
+.spaces-gate-dots span:nth-child(3){animation-delay:.3s}
+@keyframes spaces-loading-dot{0%,60%,100%{opacity:.4;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.spaces-gate-dots span{animation:none;opacity:.8}}.spaces-gate-logo{width:42px;height:42px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;margin:0 auto 18px}.spaces-gate h1{font-size:26px;margin-bottom:9px}.spaces-gate p{line-height:1.55;margin:8px 0;color:var(--muted)}.spaces-gate .primary{margin-top:14px;padding:10px 18px}.spaces-gate .actions{justify-content:center;align-items:baseline}.spaces-account{display:flex;align-items:center;gap:9px;min-width:0}.spaces-account img{width:30px;height:30px;border-radius:50%}.spaces-account span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spaces-status{display:inline-flex;align-items:center;gap:6px}.spaces-status:before{content:'';width:7px;height:7px;border-radius:50%;background:#aaa}.spaces-status.ok:before{background:#4d9b68}.spaces-status.warn:before{background:#c49345}.spaces-security-note{font-size:12px;line-height:1.45;margin-top:8px}.drivepreview{width:min(900px,92vw);height:min(75vh,760px);padding:0;overflow:hidden}.drivepreview iframe{width:100%;height:calc(100% - 52px);border:0}.drivepreview .modalhead{height:52px;padding:0 15px;margin:0;border-bottom:1px solid var(--line)}.attachmentrow .drivebadge{font-size:10px;color:var(--muted);flex:none}
 .settingspane .spaces-security{border-top:0;padding-top:0}
 .spaces-security .integration-heading{margin:20px 0 8px}
 .integration-list,.integration-choices{border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -210,6 +216,9 @@ body{line-height:var(--ui-text-line)}
 .column-colour-row .dot,.column-current-colour .dot{width:14px;height:14px;border:1px solid #0002}
 .column-colour-picker .column-colour-row button{width:auto;min-height:32px;padding-inline:7px}
 .column-colour-picker .column-colour-row .danger14:hover{background:#f9eeed}
+a.integration-button{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border-radius:6px;text-decoration:none}
+.main>.bulkbar{flex:none;margin-inline:24px}
+.bulkbar button:disabled{opacity:.5;cursor:default;background:transparent}
 .card-nest-target{outline:2px solid var(--accent-ink,var(--accent));outline-offset:-2px;background:var(--tint)}
 .subtask-root-target{display:none}
 .card-drag-active.can-promote .subtask-root-target{
@@ -236,6 +245,7 @@ body{line-height:var(--ui-text-line)}
   .main .item input[type=checkbox]:not(.checkpick),.main .notionhome .item input[type=checkbox]:not(.checkpick){margin-block:0}
 }
 @media(max-width:760px){
+  .main>.bulkbar{margin-inline:14px}
   body{font-size:15.5px;line-height:1.5}
   .item .title,.item.childitem .title{font-size:15.5px;min-width:0}
   .item .rowtitle{line-height:inherit}
@@ -275,6 +285,7 @@ let range=null;function rememberSelection(){let s=getSelection();if(s.rangeCount
   card.type=type;
   if(type==='Note'){card.done=false;card.status='Not started'}
 }
+function oppositeCardType(card){return card.type==='Task'?'Note':'Task'}
 function convert(i,type){
   const card=cget(i);
   if(!card||card.type===type)return;
@@ -289,10 +300,10 @@ function render(){
  const view=b?.view||S.views?.[S.nav]||'List';
  const canAdd=!search&&!['archive','trash','calendar'].includes(S.nav);
  const controls=!search&&S.nav!=='calendar'?`<button class="iconbtn" title="Group and sort" onclick="viewSort(event)">${ico('sort')}</button><button class="iconbtn" title="View options" onclick="viewOptions(event)">${ico('more')}</button>`:'';
- const bulkbar=bulk?`<div class="bulkbar"><small>${picks.size} selected</small><button onclick="bulkAction('due')">Due date</button><button onclick="bulkAction('clear')">Clear dates</button><button onclick="bulkAction('move')">Move</button><button onclick="bulkAction('complete')">Complete</button><button onclick="bulkAction('Task')">Convert to task</button><button onclick="bulkAction('Note')">Convert to note</button><button onclick="bulkAction('delete')">Delete</button><button onclick="bulk=false;picks.clear();render()">×</button></div>`:'';
+ const bulkbar=bulk?`<div class="bulkbar"><small>${picks.size} selected</small><button onclick="bulkAction('due')">Due date</button><button onclick="bulkAction('clear')">Clear dates</button><button onclick="bulkAction('move')">Move</button><button onclick="bulkAction('complete')">Complete</button><button type="button" onclick="bulkAction('convert')" title="Switch selected tasks to notes and notes to tasks" ${picks.size?'':'disabled'}>Convert</button><button onclick="bulkAction('delete')">Delete</button><button onclick="bulk=false;picks.clear();render()">×</button></div>`:'';
  const inline=canAdd?inboxAdd():'';
  const body=f&&!search?home(f):iscal?calendar(a):b&&view==='Kanban'&&!search?kanban(a,b):view==='Table'&&!search?table(a):list(a,b);
- const main=`<main class="main"><div class="mainhead ${!search&&!f&&S.nav!=='calendar'&&! ['archive','trash'].includes(S.nav)?'hasviews14':''}"><button class="mobileonly navheader" aria-label="Open navigation" onclick="sideToggle()">${ico('menu')}</button><h1 title="${E(title)}">${!search&&(b||f)?.emoji?`<span class="pageemoji15" aria-hidden="true">${E((b||f).emoji)}</span>`:''}<span class="pagetext15">${E(title)}</span></h1><div class="headactions14">${!search&&!f&&S.nav!=='calendar'&&! ['archive','trash'].includes(S.nav)?viewToggle(b,view):''}${S.nav==='inbox'&&!search?`<button class="filetoggle ${filing?'active':''}" onclick="filing=!filing;render()" title="${filing?'Exit filing mode':'Organise Inbox'}">${ico(filing?'check':'folder')} <span>${filing?'Done':'Organise'}</span></button>`:''}${controls}</div></div><div class="content">${bulkbar}<div class="subtask-root-target" data-promote-task>Drop here to move to top level</div>${inline}${body}</div></main>`;
+ const main=`<main class="main"><div class="mainhead ${!search&&!f&&S.nav!=='calendar'&&! ['archive','trash'].includes(S.nav)?'hasviews14':''}"><button class="mobileonly navheader" aria-label="Open navigation" onclick="sideToggle()">${ico('menu')}</button><h1 title="${E(title)}">${!search&&(b||f)?.emoji?`<span class="pageemoji15" aria-hidden="true">${E((b||f).emoji)}</span>`:''}<span class="pagetext15">${E(title)}</span></h1><div class="headactions14">${!search&&!f&&S.nav!=='calendar'&&! ['archive','trash'].includes(S.nav)?viewToggle(b,view):''}${S.nav==='inbox'&&!search?`<button class="filetoggle ${filing?'active':''}" onclick="filing=!filing;render()" title="${filing?'Exit filing mode':'Organise Inbox'}">${ico(filing?'check':'folder')} <span>${filing?'Done':'Organise'}</span></button>`:''}${controls}</div></div>${bulkbar}<div class="content"><div class="subtask-root-target" data-promote-task>Drop here to move to top level</div>${inline}${body}</div></main>`;
  let oldKanban=$('.kanban'), kScroll=oldKanban&&oldKanban.dataset.board===b?.id?oldKanban.scrollLeft:0;let scroll=$('.weekwrap')?.scrollTop, visibleSide=$('.side')?.getClientRects().length;if(visibleSide){navScroll08.side=$('.side').scrollTop;navScroll08.tree=$('.tree')?.scrollTop||0}let sideScroll=navScroll08.side,treeScroll=navScroll08.tree;$('#app').innerHTML=`<div class="shell ${bulk?'bulk':''}">${sidebar()}${full&&selected?'':main}${selected?editor(cget(selected)):''}</div>`;range=null;let week=$('.weekwrap');if(week)week.scrollTop=scroll??7*48;if($('.side'))$('.side').scrollTop=sideScroll||0;if($('.tree'))$('.tree').scrollTop=treeScroll||0;if($('.kanban'))$('.kanban').scrollLeft=kScroll||0;
 }
 function searchChange(v){search=v;selected='';full=false;render();let x=$('.searchbar');if(x){x.focus();x.setSelectionRange(v.length,v.length)}}function inlineAdd(){let x=$('#inlineadd');if(!x||!x.value.trim())return;let b=bget(S.nav),p=parse(x.value);S.cards.unshift(seed(p.title,'Task',b?.id||'',b?.columns[0]?.id||'',p));commit('Task added')}
@@ -316,24 +327,24 @@ function drag(event,id){
 }
 function currentCol(i){return bget(S.nav)?.columns.find(x=>x.id===i)}function collapseCol(i){let c=currentCol(i);c.collapsed=!c.collapsed;commit()}function addSection(i){let n=prompt('Section name');if(n?.trim()){let c=currentCol(i);c.sections.push(n.trim());c.mode='manual';commit()}}function addColumn(){let n=prompt('Column name');if(n?.trim()){bget(S.nav).columns.push({id:id(),name:n.trim(),color:'#a28bc5',mode:'none',sections:[]});commit()}}
 function menu(e,items){closePop();let p=document.createElement('div');p.className='menu';p.innerHTML=items.map(([l,a])=>`<button onclick="${E(a)};closePop()">${E(l)}</button>`).join('');$('#pop').append(p);let r=e.currentTarget.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.min(r.bottom+4,innerHeight-p.offsetHeight-8)+'px'}function closePop(){$('#pop').innerHTML='';delete $('#pop').dataset.anchor;document.querySelectorAll('[aria-expanded=true].customselect').forEach(x=>x.setAttribute('aria-expanded','false'))}function colMenu(e,i){let c=currentCol(i);menu(e,[['No grouping',`setMode('${i}','none')`],['Manual sections',`setMode('${i}','manual')`],['Group by status',`setMode('${i}','status')`],['Group by priority',`setMode('${i}','priority')`],['Group by content type',`setMode('${i}','type')`],['Rename column',`renameCol('${i}')`],['Column colour',`colourCol('${i}')`],['Move left',`moveCol('${i}',-1)`],['Move right',`moveCol('${i}',1)`]])}function setMode(i,m){currentCol(i).mode=m;commit()}function renameCol(i){let c=currentCol(i),n=prompt('Column name',c.name);if(n?.trim()){c.name=n;commit()}}function colourCol(i){let c=currentCol(i),n=prompt('Column colour (hex)',c.color);if(/^#[0-9a-f]{6}$/i.test(n||'')){c.color=n;commit()}}function moveCol(i,n){let a=bget(S.nav).columns,j=a.findIndex(x=>x.id===i),k=j+n;if(k>=0&&k<a.length){[a[j],a[k]]=[a[k],a[j]];commit()}}function sortMenu(e){menu(e,['Manual','Due date','Priority','Alphabetical'].map(x=>[x,`sort='${x}';render()`]))}function boardMenu(e){menu(e,[['Rename board','renameBoard()'],['Add column','addColumn()'],['Add card','quick()']])}function renameBoard(){let b=bget(S.nav),n=prompt('Board name',b.name);if(n?.trim()){b.name=n;commit()}}
-function cardMenu(e,i){let c=cget(i);menu(e,[['Open',`openCard('${i}')`],[c.pin?'Unpin':'Pin',`setCard('${i}','pin',!${!!c.pin})`],['Convert to '+(c.type==='Task'?'note':'task'),`convert('${i}','${c.type==='Task'?'Note':'Task'}')`],['Duplicate',`duplicate('${i}')`],['Move to…',`movePrompt('${i}')`],[c.archived?'Unarchive':'Archive',`archiveCard('${i}')`],[c.deleted?'Restore':'Delete',`deleteCard('${i}')`]])}function duplicate(i){snapshot();let c=JSON.parse(JSON.stringify(cget(i)));function rekey(x){x.id=id();x.sub.forEach(rekey)}rekey(c);c.title+=' (copy)';S.cards.unshift(c);commit('Card duplicated')}function moveCard(i,bid){let c=cget(i);detachCard(c);c.folder='';c.board=bid;c.col=bget(bid)?.columns[0]?.id||'';c.section='';commit('Card moved')}function movePrompt(i){let n=prompt('Move to board name (blank = Inbox)',bget(cget(i).board)?.name||'');if(n===null)return;let b=S.boards.find(b=>b.name.toLowerCase()===n.toLowerCase());if(n&&!b){notify('Board not found');return}moveCard(i,b?.id||'')}function archiveCard(i){snapshot();let c=cget(i);c.archived=!c.archived;selected='';full=false;commit(c.archived?'Archived':'Restored')}function deleteCard(i){snapshot();let c=cget(i);c.deleted=!c.deleted;selected='';full=false;commit(c.deleted?'Moved to Trash':'Restored')}function pick(i){picks.has(i)?picks.delete(i):picks.add(i);render()}function bulkAction(a){
+function cardMenu(e,i){let c=cget(i);menu(e,[[c.pin?'Unpin':'Pin',`setCard('${i}','pin',!${!!c.pin})`],['Convert to '+(c.type==='Task'?'note':'task'),`convert('${i}','${c.type==='Task'?'Note':'Task'}')`],['Duplicate',`duplicate('${i}')`],['Move to…',`movePrompt('${i}')`],[c.archived?'Unarchive':'Archive',`archiveCard('${i}')`],[c.deleted?'Restore':'Delete',`deleteCard('${i}')`]])}function duplicate(i){snapshot();let c=JSON.parse(JSON.stringify(cget(i)));function rekey(x){x.id=id();x.sub.forEach(rekey)}rekey(c);c.title+=' (copy)';S.cards.unshift(c);commit('Card duplicated')}function moveCard(i,bid){let c=cget(i);detachCard(c);c.folder='';c.board=bid;c.col=bget(bid)?.columns[0]?.id||'';c.section='';commit('Card moved')}function movePrompt(i){let n=prompt('Move to board name (blank = Inbox)',bget(cget(i).board)?.name||'');if(n===null)return;let b=S.boards.find(b=>b.name.toLowerCase()===n.toLowerCase());if(n&&!b){notify('Board not found');return}moveCard(i,b?.id||'')}function archiveCard(i){snapshot();let c=cget(i);c.archived=!c.archived;selected='';full=false;commit(c.archived?'Archived':'Restored')}function deleteCard(i){snapshot();let c=cget(i);c.deleted=!c.deleted;selected='';full=false;commit(c.deleted?'Moved to Trash':'Restored')}function pick(i){picks.has(i)?picks.delete(i):picks.add(i);render()}function bulkAction(a){
   if(!picks.size)return;
-  if(a==='Task'||a==='Note'){
-    const cards=Array.from(picks,cget).filter(card=>card&&card.type!==a);
-    if(!cards.length){notify(a==='Task'?'Selected items are already tasks':'Selected items are already notes');return}
+  if(a==='convert'){
+    const cards=Array.from(picks,cget).filter(Boolean);
+    if(!cards.length)return;
     snapshot();
-    for(const card of cards)setCardType(card,a);
+    for(const card of cards)setCardType(card,oppositeCardType(card));
     picks.clear();
     bulk=false;
     closePop();
-    commit(a==='Task'?'Converted selection to tasks':'Converted selection to notes');
+    commit(cards.length===1?'Converted to '+cards[0].type.toLowerCase():`Converted ${cards.length} items`);
     return;
   }
   function apply(v=''){snapshot();for(let i of picks){let c=cget(i);if(!c)continue;if(a==='due'&&c.type==='Task')c.due=v;if(a==='clear'){c.due='';c.time=''}if(a==='complete'&&c.type==='Task'){c.done=true;c.status='Completed'}if(a==='delete')c.deleted=true;if(a==='move'){detachCard(c);c.board=v;c.folder='';c.col=bget(v)?.columns[0]?.id||'';c.section=''}}picks.clear();bulk=false;closePop();commit('Updated selected cards')}if(a==='due')return dialog('Change due dates','<input type="date" name="date" required aria-label="Due date" style="width:100%">',f=>apply(f.elements.date.value));if(a==='move')return dialog('Move selected cards',`<select name="dest" style="width:100%"><option value="">Inbox</option>${visibleSpaceBoards().map(b=>`<option value="${b.id}">${E(b.name)}</option>`).join('')}</select>`,f=>apply(f.elements.dest.value),'Move');apply()}
 function newFolder(){let n=prompt('Folder name');if(n?.trim()){let f={id:id(),name:n.trim(),icon:'📁',open:true,goal:'',milestone:'',links:''};S.folders.push(f);nav(f.id)}}function newBoard(fid){let n=prompt('Board name');if(!n?.trim())return;let f=fget(fid)||fget(S.nav)||S.folders[0];let b={id:id(),folder:f.id,name:n.trim(),icon:'▤',view:'List',columns:[{id:id(),name:'General',color:'#a28bc5',mode:'none',sections:[]}]};S.boards.push(b);f.open=true;nav(b.id)}
 function parse(s,parseTags=true){let title=s.trim(),due='',time='',priority='None',tags='',repeat='',reminder='';let m=title.match(/\b(today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/i);if(m){if(m[0].toLowerCase()==='today')due=day();else if(m[0].toLowerCase()==='tomorrow')due=rel(1);else{let i=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].indexOf(m[0].split(/\s+/)[1].toLowerCase());due=rel((i-new Date().getDay()+7)%7||7)}title=title.replace(m[0],'')};m=title.match(/\bin\s+(\d+)\s+(day|week|month)s?\b/i);if(m){let d=new Date(),n=+m[1];if(m[2]==='month')d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+n*(m[2]==='week'?7:1));due=day(d);title=title.replace(m[0],'')}m=title.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);if(m&&+m[1]>=1&&+m[1]<=12&&+(m[2]||0)<60){let h=+m[1]%12+(m[3].toLowerCase()==='pm'?12:0);time=String(h).padStart(2,'0')+':'+(m[2]||'00');due=due||day();reminder='At due time';title=title.replace(m[0],'')}m=title.match(/\bevery\s+(?:\d+\s+)?(?:day|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/i);if(m){repeat=m[0];title=title.replace(m[0],'')}m=title.match(/\bremind me\s+(\d+\s+(?:minutes?|hours?|days?)\s+before)\b/i);if(m){reminder=m[1];title=title.replace(m[0],'')}m=title.match(/!(urgent|high|medium|low)\b/i);if(m){priority=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();title=title.replace(m[0],'')}if(parseTags){tags=(title.match(/#[\w-]+/g)||[]).map(x=>x.slice(1)).join(', ');title=title.replace(/#[\w-]+/g,'')}return {title:title.replace(/\s+/g,' ').replace(/[ ,]+$/,'').trim()||s.trim(),due,time,priority,tags,repeat,reminder}}
 let Q;function quick(col=''){closePop();let b=bget(S.nav);Q={type:'Task',raw:'',board:col?(b?.id||''):'',col:col||'',parse:true};showQuick();$('#qraw').focus()}function showQuick(){let p=Q.parse&&Q.type==='Task'?parse(Q.raw):{title:Q.raw,due:'',time:'',priority:'None',tags:'',repeat:'',reminder:''};$('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal" role="dialog" aria-label="Quick capture"><div class="modalhead"><h2>Quick capture</h2><div class="spacer"></div><button onclick="closePop()">×</button></div><div class="tabs" style="width:max-content">${['Task','Note'].map(t=>`<button class="${Q.type===t?'active':''}" onclick="Q.type='${t}';showQuick();$('#qraw').focus()">${t}</button>`).join('')}</div><textarea id="qraw" placeholder="Jot something down…" oninput="updateQuick(this.value)" onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey))saveQuick()">${E(Q.raw)}</textarea><div id="qpreview">${preview(p)}</div><div class="row"><label>Destination</label><select id="qdest" onchange="Q.board=this.value;Q.col=''"><option value="">Inbox</option>${S.boards.map(b=>`<option value="${b.id}" ${Q.board===b.id?'selected':''}>${E(b.name)}</option>`)}</select></div><div class="actions"><button onclick="closePop()">Cancel</button><button class="primary" onclick="saveQuick()">Add ${Q.type.toLowerCase()}</button></div><small>⌘/Ctrl + Enter to save · No date unless specified</small></div></div>`}function preview(p){return `<div class="preview"><div class="rowflex"><small>Editable preview</small><div class="spacer"></div><label style="font-size:11px"><input type="checkbox" ${Q.parse?'checked':''} onchange="Q.parse=this.checked;updateQuick(Q.raw)"> Parse</label></div><input id="qtitle" style="width:100%;margin:7px 0" aria-label="Parsed title" value="${E(p.title)}"><div class="row ${Q.type==='Note'?'hidden':''}"><input type="date" id="qdue" aria-label="Due date" value="${E(p.due)}"><input type="time" id="qtime" aria-label="Time" value="${E(p.time)}"></div><div class="row"><select id="qpriority" aria-label="Priority">${['None','Low','Medium','High','Urgent'].map(x=>`<option ${p.priority===x?'selected':''}>${x}</option>`)}</select><input id="qtags" placeholder="Tags" value="${E(p.tags)}"></div>${p.repeat||p.reminder?`<div class="row"><input id="qrepeat" placeholder="Repeat" value="${E(p.repeat)}"><input id="qreminder" placeholder="Reminder" value="${E(p.reminder)}"></div>`:''}</div>`}function updateQuick(v){Q.raw=v;let p=Q.parse&&Q.type==='Task'?parse(v):{title:v,due:'',time:'',priority:'None',tags:'',repeat:'',reminder:''};$('#qpreview').innerHTML=preview(p)}function saveQuick(){let t=$('#qtitle').value.trim();if(!t)return;let b=bget(Q.board);S.cards.unshift(seed(t,Q.type,Q.board,Q.col||b?.columns[0]?.id||'',{due:$('#qdue').value,time:$('#qtime').value,priority:$('#qpriority').value,tags:$('#qtags').value,repeat:$('#qrepeat')?.value||'',reminder:$('#qreminder')?.value||''}));closePop();commit('Saved to '+(b?.name||'Inbox'))}
-function settings(){closePop();$('#pop').innerHTML=`<div class="overlay"><div class="modal"><div class="modalhead"><h2>Settings</h2><div class="spacer"></div><button onclick="closePop()">×</button></div><div class="row">Accent colour <input type="color" value="${E(S.accent)}" oninput="S.accent=this.value;save();render()"></div><p class="muted" style="margin:12px 0">Prototype data is stored on this browser only. No account, backend or cloud synchronisation.</p><button onclick="exportData()">Export sample data (JSON)</button><button onclick="if(confirm('Reset all prototype changes?')){S=JSON.parse(JSON.stringify(init));selected='';full=false;closePop();commit('Prototype reset')}">Reset sample data</button></div></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='workspace-demo.json';a.click();URL.revokeObjectURL(a.href)}document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#pop').children.length)closePop();else if(selected){selected='';full=false;render()}}if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==='a'){e.preventDefault();quick()}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&undo&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.activeElement.isContentEditable){e.preventDefault();S=JSON.parse(undo);undo=null;selected='';full=false;commit('Action undone')}});document.addEventListener('pointerdown',e=>{let pop=$('.menu');if(pop&&!pop.contains(e.target)){let a=e.target.closest('[aria-haspopup=listbox],.colourtool');if(!a||a.getAttribute('aria-label')!==$('#pop').dataset.anchor)closePop()}},true);document.addEventListener('click',e=>{if(scheduleOpen&&!e.target.closest('#schedulebox,[aria-label=Schedule],#pop')){scheduleOpen=false;$('#schedulebox')?.classList.add('hidden')}});
+function settings(){closePop();$('#pop').innerHTML=`<div class="overlay"><div class="modal"><div class="modalhead"><h2>Settings</h2><div class="spacer"></div><button onclick="closePop()">×</button></div><div class="row">Accent colour <input type="color" value="${E(S.accent)}" oninput="S.accent=this.value;save();render()"></div><p class="muted" style="margin:12px 0">Prototype data is stored on this browser only. No account, backend or cloud synchronisation.</p><button onclick="exportData()">Export sample data (JSON)</button><button onclick="if(confirm('Reset all prototype changes?')){S=JSON.parse(JSON.stringify(init));selected='';full=false;closePop();commit('Prototype reset')}">Reset sample data</button></div></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='workspace-demo.json';a.click();URL.revokeObjectURL(a.href)}document.addEventListener('keydown',e=>{if($('#app').inert)return;if(e.key==='Escape'){if($('#pop').children.length)closePop();else if(selected){selected='';full=false;render()}}if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==='a'){e.preventDefault();quick()}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&undo&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.activeElement.isContentEditable){e.preventDefault();S=JSON.parse(undo);undo=null;selected='';full=false;commit('Action undone')}});document.addEventListener('pointerdown',e=>{let pop=$('.menu');if(pop&&!pop.contains(e.target)){let a=e.target.closest('[aria-haspopup=listbox],.colourtool');if(!a||a.getAttribute('aria-label')!==$('#pop').dataset.anchor)closePop()}},true);document.addEventListener('click',e=>{if(scheduleOpen&&!e.target.closest('#schedulebox,[aria-label=Schedule],#pop')){scheduleOpen=false;$('#schedulebox')?.classList.add('hidden')}});
 Object.assign(icons,{inbox:'<path d="M4 4h16l2 10v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5z M2 14h6l2 3h4l2-3h6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',tasks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',sort:'<path d="M7 4v16m-4-4 4 4 4-4M17 20V4m-4 4 4-4 4 4"/>',pin:'<path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v7"/>',flag:'<path d="M5 21V3m0 1h14l-3 5 3 5H5"/>',paperclip:'<path d="M8 13l6-6a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l10-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',list:'<path d="M4 5h16M4 12h16M4 19h16"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',subtask:'<path d="M5 3v12a3 3 0 0 0 3 3h4M9 7h12M12 15h9"/>'});
 let formatOpen=false, inboxKind='Task', inboxGroup='Date', collapsedGroups=new Set(), pickerMonth=null;
 function sidebar(){let nodes=[['inbox','inbox','Inbox'],['today','sun','Today'],['all','tasks','All tasks'],['calendar','calendar','Calendar']];let item=(n,i,l)=>`<button class="nav ${S.nav===n?'active':''}" onclick="nav('${n}')" title="${E(l)}"><span class="ico">${navIcon(n,i)}</span><span>${E(l)}</span></button>`;return `<aside class="side ${S.rail?'rail':''} ${mobile?'mobileopen':''}"><div class="brand"><button class="logo" onclick="sideToggle()" aria-label="${S.rail?'Expand':'Collapse'} navigation" title="${S.rail?'Expand':'Collapse'} navigation">w</button>${S.rail&&innerWidth>760?'':'<span>Workspace</span><div class="spacer"></div><button class="collapseNav" title="Collapse navigation" aria-label="Collapse navigation" onclick="sideToggle()">‹‹</button>'}</div>${nodes.map(n=>item(...n)).join('')}<div class="railpins">${[...S.folders,...S.boards].filter(x=>x.navPinned).map(x=>item(x.id,bget(x.id)?'board':'folder',x.name)).join('')}</div><div class="sidesearch"><input class="searchbar" aria-label="Search workspace" placeholder="Search workspace…" value="${E(search)}" oninput="searchChange(this.value)" onkeydown="if(event.key==='Enter'&&innerWidth<=760){mobile=false;render()}"></div><button class="nav railsearch" aria-label="Search workspace" onclick="sideToggle();$('.searchbar')?.focus()">${ico('search')}</button><div class="label">MY WORKSPACE</div><div class="tree">${visibleSpaceFolders().map(f=>`<div class="folderline"><button class="treechev" aria-label="Toggle ${E(f.name)}" onclick="toggleFolder('${f.id}')">${ico(f.open?'down':'chevron')}</button>${item(f.id,'folder',f.name)}</div>${f.open?`<div class="indent">${visibleBoardsInFolder(f.id).map(b=>item(b.id,'board',b.name)).join('')}</div>`:''}`).join('')}<button class="nav muted" onclick="newFolder()">${ico('plus')} New folder</button><button class="nav muted" onclick="newBoard()">${ico('plus')} New board</button></div><div class="sidebottom">${item('archive','archive','Archive')}${item('trash','trash','Trash')}<button class="nav" onclick="settings()" title="Settings"><span class="ico">${ico('settings')}</span><span>Settings</span></button></div></aside>`}
@@ -405,7 +416,7 @@ function menu(e,items){
   });
   return popupAtAnchor(buttons.join(''),e.currentTarget);
 }
-function cardMenu(e,i){let c=cget(i);menu(e,[['Add subtask',`addSub('${i}','sub')`],['Open',`openCard('${i}')`],[c.pin?'Unpin':'Pin',`setCard('${i}','pin',!${!!c.pin})`],['Move to…',`movePicker('${i}')`],['Upload attachment',`openCard('${i}');$('#attachfile').click()`],['Convert to '+(c.type==='Task'?'note':'task'),`convert('${i}','${c.type==='Task'?'Note':'Task'}')`],['Duplicate',`duplicate('${i}')`],[c.archived?'Unarchive':'Archive',`archiveCard('${i}')`],[c.deleted?'Restore':'Delete',`deleteCard('${i}')`]])}
+function cardMenu(e,i){let c=cget(i);menu(e,[['Add subtask',`addSub('${i}','sub')`],[c.pin?'Unpin':'Pin',`setCard('${i}','pin',!${!!c.pin})`],['Move to…',`movePicker('${i}')`],['Upload attachment',`openCard('${i}');$('#attachfile').click()`],['Convert to '+(c.type==='Task'?'note':'task'),`convert('${i}','${c.type==='Task'?'Note':'Task'}')`],['Duplicate',`duplicate('${i}')`],[c.archived?'Unarchive':'Archive',`archiveCard('${i}')`],[c.deleted?'Restore':'Delete',`deleteCard('${i}')`]])}
 function priorityControl(c){let colors={Urgent:'#a23f57',High:'#c74742',Medium:'#ba831d',Low:'#426cca',None:'#999'};return `<button class="prioritybutton" aria-haspopup="listbox" aria-label="Priority" title="Priority: ${E(c.priority)}" onclick="priorityPopup(event,'${c.id}')" style="color:${colors[c.priority]||colors.None}">${ico('flag')}<span>${c.priority==='None'?'':E(c.priority)}</span></button>`}
 function priorityPopup(e,i){let colors={Urgent:'#a23f57',High:'#c74742',Medium:'#ba831d',Low:'#426cca',None:'#999'};showDrop(e.currentTarget,Object.keys(colors).map(x=>`<button onclick="closePop();setCard('${i}','priority','${x}')"><span class="rowflex"><span style="color:${colors[x]}">${ico('flag')}</span>${x}</span>${cget(i).priority===x?ico('check'):''}</button>`).join(''),'Priority')}
 function movePicker(i,event){let c=cget(i);let a=event?.currentTarget||$('.currentpath');let html=`<div class="movepop"><input placeholder="Search" aria-label="Find destination" oninput="filterDest(this.value)"><div class="movelist"><button class="moveoption ${!c.board&&!c.folder?'current':''}" data-dest="inbox" onclick="moveDestination('${i}','','')">${ico('inbox')} Inbox ${!c.board&&!c.folder?ico('check'):''}</button>${visibleSpaceFolders().map(f=>`<button class="moveoption ${c.folder===f.id&&!c.board?'current':''}" data-dest="${E(f.name.toLowerCase())}" onclick="moveDestination('${i}','','${f.id}')">${ico('folder')} ${E(f.name)} ${c.folder===f.id&&!c.board?ico('check'):''}</button>${visibleBoardsInFolder(f.id).map(b=>`<button class="moveoption boarddest ${c.board===b.id?'current':''}" data-dest="${E((f.name+' '+b.name).toLowerCase())}" onclick="moveDestination('${i}','${b.id}','')">${ico('board')} ${E(b.name)} ${c.board===b.id?ico('check'):''}</button>`).join('')}`).join('')}</div></div>`;let p=popupAtAnchor(html,a);p.style.width='270px';p.querySelector('input').focus()}
@@ -640,11 +651,10 @@ function cardMenu(e,id){
   if(!card)return;
   const items=[
     ['Add subtask','plus',()=>addSub(id,'sub')],
-    ['Open','right',()=>openCard(id)],
     [card.pin?'Unpin':'Pin','pin',()=>setCard(id,'pin',!card.pin)],
     ['Move to…','folder',()=>movePicker(id,{currentTarget:anchor})],
     ['Upload attachment','paperclip',()=>{openCard(id);$('#attachfile').click()}],
-    [card.type==='Task'?'Convert to note':'Convert to task',card.type==='Task'?'note':'tasks',()=>convert(id,card.type==='Task'?'Note':'Task')],
+    ['Convert to '+oppositeCardType(card).toLowerCase(),card.type==='Task'?'note':'tasks',()=>convert(id,oppositeCardType(card))],
     ['Duplicate','duplicate',()=>duplicate(id)],
     [card.archived?'Unarchive':'Archive',card.archived?'restore':'archive',()=>archiveCard(id)]
   ];
@@ -693,8 +703,116 @@ function resetConfirm(){dialog('Reset sample data','<p>This removes your current
 function csvParse(t){let out=[],r=[],v='',q=false;for(let i=0;i<t.length;i++){let c=t[i];if(c==='"'){if(q&&t[i+1]==='"'){v+='"';i++}else q=!q}else if(c===','&&!q){r.push(v);v=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&t[i+1]==='\n')i++;r.push(v);out.push(r);r=[];v=''}else v+=c}if(q)throw Error('Unclosed CSV quote');if(v||r.length){r.push(v);out.push(r)}return out}
 function csvWorkspace(t){let rows=csvParse(t.replace(/^\uFEFF/,''));let norm=x=>x.trim().toLowerCase().replace(/[^a-z0-9]/g,'');let head=rows.findIndex(r=>r.some(x=>['title','taskname','name'].includes(norm(x)))&&r.length>1);if(head<0)throw Error('No supported title column found');let h=rows[head].map(norm),get=(r,...names)=>{let i=names.map(x=>h.indexOf(x)).find(x=>x>=0);return i===undefined?'':(r[i]||'').trim()};let state={...JSON.parse(JSON.stringify(init)),folders:[],boards:[],cards:[],nav:'inbox',rail:false,accent:S.accent};let byOld=new Map(),parents=[];let hasColumns=h.includes('columnname');for(let r of rows.slice(head+1)){let title=get(r,'title','taskname','name');if(!title)continue;let folder=get(r,'foldername','folder'),list=get(r,'listname','list','projectname','project');let f;if(list&&list.toLowerCase()!=='inbox'||folder){let n=folder||'Imported';f=state.folders.find(x=>x.importName===n);if(!f){let em=splitEmoji(n);f={id:id(),name:em.name,emoji:em.emoji,importName:n,open:true,links:[]};state.folders.push(f)}}let b,col;if(list&&list.toLowerCase()!=='inbox'){b=state.boards.find(x=>x.importName===list&&x.folder===f.id);if(!b){let em=splitEmoji(list),v=get(r,'viewmode').toLowerCase();b={id:id(),folder:f.id,name:em.name,emoji:em.emoji,importName:list,view:v.includes('kanban')?'Kanban':'List',columns:[]};state.boards.push(b)}let name=get(r,'columnname','sectionname','section')||'General',order=get(r,'columnorder');col=b.columns.find(x=>x.name===name);if(!col){col={id:id(),name,color:'transparent',mode:'none',sections:[],importOrder:order===''?null:Number(order)};b.columns.push(col)}}let type=/note/i.test(get(r,'kind','type'))?'Note':'Task',status=get(r,'status','completed'),done=/^(1|2|completed|true|done|archived)$/i.test(status),dueRaw=get(r,'duedate','enddate')||get(r,'startdate'),due=dueRaw.match(/^\d{4}-\d{2}-\d{2}/)?.[0]||'',priority=get(r,'priority'),p=({'0':'None','1':'Low','3':'Medium','5':'High'})[priority]||(['None','Low','Medium','High','Urgent'].find(x=>x.toLowerCase()===priority.toLowerCase())||'None');let raw=get(r,'content','description','notes');let c=seed(title,type,b?.id||'',col?.id||'',{folder:!b&&f?f.id:'',body:markdownBody(raw),tags:get(r,'tags'),due:type==='Task'?due:'',priority:p,done:type==='Task'&&done,archived:/^(2|archived)$/i.test(status),status:done?'Completed':'Not started',repeat:get(r,'repeat','repeatflag','recurrence'),reminder:get(r,'reminder'),importOrder:get(r,'order')===''?null:Number(get(r,'order')),sourceContent:raw});state.cards.push(c);let old=get(r,'taskid','id');if(old)byOld.set(old,c);parents.push([c,get(r,'parentid','parenttaskid')])}let cmp=(a,b)=>(a.importOrder??Infinity)-(b.importOrder??Infinity);for(let b of state.boards)b.columns.sort(cmp);state.cards.sort(cmp);let pm=new Map(parents.map(([c,p])=>[c,byOld.get(p)]));for(let [c,p] of parents){let par=byOld.get(p);if(!par||par===c)continue;let cur=par,seen=new Set([c]),cycle=false;while(cur){if(seen.has(cur)){cycle=true;break}seen.add(cur);cur=pm.get(cur)}if(!cycle){par.sub.push(c);state.cards=state.cards.filter(x=>x!==c)}}for(let [c] of parents)c.sub.sort(cmp);if(!state.cards.length)throw Error('No importable tasks found');state.importInfo={columns:state.boards.reduce((n,b)=>n+b.columns.length,0),hasColumns};return state}
 function safeHTML(raw){let doc=new DOMParser().parseFromString(String(raw||''),'text/html');doc.querySelectorAll('script,style,iframe,object,embed,svg,math,form,link,meta,base').forEach(x=>x.remove());for(let el of doc.body.querySelectorAll('*')){for(let a of [...el.attributes]){if(/^on/i.test(a.name)||['srcdoc','srcset','id','name','formaction'].includes(a.name)||(['href','src'].includes(a.name)&&!(/^(https?:|data:image\/(png|jpeg|gif|webp);base64,|#)/i.test(a.value))))el.removeAttribute(a.name);if(a.name==='style'&&/url\s*\(|expression|@import/i.test(a.value))el.removeAttribute('style')}}return doc.body.innerHTML}
-function validateWorkspace(x){if(!x||!Array.isArray(x.folders)||!Array.isArray(x.boards)||!Array.isArray(x.cards))throw Error('Expected a Workspace JSON backup');let ids=new Set();function ident(o){if(!o||typeof o.id!=='string'||!/^[\w-]+$/.test(o.id)||ids.has(o.id))throw Error('Invalid or duplicate record ID');ids.add(o.id)}for(let f of x.folders){ident(f);if(typeof f.name!=='string')throw Error('Invalid folder name');if(f.blocks){if(!Array.isArray(f.blocks))throw Error('Invalid homepage blocks');for(let b of f.blocks){ident(b);if(!['header','text','quote','link','links','table','tasks','notes','boards'].includes(b.kind))throw Error('Invalid block type')}}}for(let b of x.boards){ident(b);if(typeof b.name!=='string'||!Array.isArray(b.columns)||!x.folders.some(f=>f.id===b.folder))throw Error('Invalid board');for(let c of b.columns){ident(c);if(typeof c.name!=='string'||!Array.isArray(c.sections))throw Error('Invalid column');if(!/^#[0-9a-f]{6}$/i.test(c.color)&&c.color!=='transparent')c.color='transparent'}}function walk(a,d=0){if(d>50)throw Error('Too many subtask levels');for(let c of a){ident(c);if(typeof c.title!=='string'||!['Task','Note'].includes(c.type)||c.sub&&!Array.isArray(c.sub))throw Error('Invalid task or note');c.body=safeHTML(c.body);if(c.sub)walk(c.sub,d+1);if(c.attachments&&!Array.isArray(c.attachments))throw Error('Invalid attachments');for(let k of ['board','folder','col'])if(c[k]&&!/^[\w-]+$/.test(c[k]))throw Error('Invalid destination')}}walk(x.cards);if(!/^#[0-9a-f]{6}$/i.test(x.accent))x.accent=S.accent;if(!['inbox','all','today','calendar','archive','trash'].includes(x.nav)&&!x.folders.some(f=>f.id===x.nav)&&!x.boards.some(b=>b.id===x.nav))x.nav='inbox';return x}
-async function readImport(input){let file=input.files?.[0];if(!file)return;try{let raw=await file.text(),csv=/\.csv$/i.test(file.name),data=csv?csvWorkspace(raw):JSON.parse(raw);data=validateWorkspace(data);let count=0;let n=a=>a.forEach(c=>{count++;n(c.sub||[])});n(data.cards);dialog('Review import',`<p class="import-summary"><strong>${count}</strong> tasks and notes, <strong>${data.folders.length}</strong> folders and <strong>${data.boards.length}</strong> boards${csv?`, <strong>${data.importInfo.columns}</strong> columns`:''}.</p>${csv&&!data.importInfo.hasColumns?'<p class="muted">No Column Name field found. Original sections cannot be reconstructed from this export.</p>':''}<p class="import-detail">${csv?'CSV may omit attachments, reminders and some other details.':'This restores a Spaces JSON backup.'}</p><div class="import-backup"><div><strong>Back up before replacing</strong><p>This import replaces your current Spaces data.</p></div><button type="button" class="integration-button" onclick="exportData()">Export current data</button></div>`,()=>{snapshot();S=data;selected='';full=false;search='';filing=false;closePop();commit('Import loaded. Saving changes…')},'Replace workspace');$('#pop .modal')?.classList.add('import-review')}catch(e){notify('Import failed: '+e.message);input.value=''}}
+const spacesMaxSyncBytes=6*1024*1024;
+function checkWorkspaceSize(json){
+  if(new TextEncoder().encode(json).length>spacesMaxSyncBytes){
+    throw Error('This backup is too large to sync. Export your current data before leaving.');
+  }
+}
+function validateWorkspace(data){
+  const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+  const isId=value=>typeof value==='string'&&/^[\w-]+$/.test(value);
+  const isText=value=>typeof value==='string';
+  const isIndex=value=>Number.isSafeInteger(value)&&value>=0;
+  const list=(value,name,optional=false)=>{
+    if(value===undefined&&optional)return [];
+    if(!Array.isArray(value))throw Error('Invalid '+name);
+    return value;
+  };
+  const links=value=>list(value,'links',true).every(link=>
+    isRecord(link)&&isText(link.url)&&(link.name===undefined||isText(link.name)));
+  function validateRecords(records,active){
+    if(!isRecord(records))throw Error('Expected a Spaces JSON backup');
+    const ids=new Set();
+    function identify(record){
+      if(!isRecord(record)||!isId(record.id)||ids.has(record.id))throw Error('Invalid or duplicate record ID');
+      ids.add(record.id);
+    }
+    function column(col){
+      identify(col);
+      if(!isText(col.name)||!list(col.sections,'column sections').every(isText))throw Error('Invalid column');
+      if(!/^#[0-9a-f]{6}$/i.test(col.color)&&col.color!=='transparent')col.color='transparent';
+    }
+    const folders=list(records.folders,'folders');
+    const boards=list(records.boards,'boards');
+    const cards=list(records.cards,'tasks and notes');
+    const folderIds=new Set();
+    for(const folder of folders){
+      identify(folder);
+      folderIds.add(folder.id);
+      if(!isText(folder.name)||(!isText(folder.links)&&!links(folder.links)))throw Error('Invalid folder');
+      for(const block of list(folder.blocks,'homepage blocks',true)){
+        identify(block);
+        if(!['header','text','quote','link','links','table','tasks','notes','boards'].includes(block.kind))throw Error('Invalid homepage block');
+        if(block.url!==undefined&&!isText(block.url))throw Error('Invalid homepage link');
+        if(!links(block.links))throw Error('Invalid homepage links');
+        if(!list(block.cells,'table rows',true).every(row=>Array.isArray(row)&&row.every(isText)))throw Error('Invalid table rows');
+        if(!list(block.boardIds,'board shortcuts',true).every(isId))throw Error('Invalid board shortcuts');
+      }
+    }
+    for(const board of boards){
+      identify(board);
+      if(!isText(board.name)||!isId(board.folder)||(active&&!folderIds.has(board.folder)))throw Error('Invalid board');
+      list(board.columns,'columns').forEach(column);
+    }
+    function walk(items,depth=0){
+      if(depth>50)throw Error('Too many subtask levels');
+      for(const card of items){
+        identify(card);
+        if(depth&&card.type===undefined)card.type='Task';
+        if(!isText(card.title)||!['Task','Note'].includes(card.type))throw Error('Invalid task or note');
+        if(!list(card.check,'checklist',true).every(item=>isRecord(item)&&isText(item.title)))throw Error('Invalid checklist');
+        if(!list(card.attachments,'attachments',true).every(item=>
+          isText(item)||(isRecord(item)&&(item.name===undefined||isText(item.name))&&
+          (item.driveFileId===undefined||isId(item.driveFileId)))))throw Error('Invalid attachment');
+        for(const key of ['board','folder','col']){
+          if(card[key]!==undefined&&card[key]!==''&&!isId(card[key]))throw Error('Invalid destination');
+        }
+        for(const key of ['body','notes','due','time','section','priority','status','repeat','reminder']){
+          if(card[key]!==undefined&&!isText(card[key]))throw Error('Invalid task '+key);
+        }
+        card.body=safeHTML(card.body);
+        const children=list(card.sub,'subtasks',true);
+        if(children.length)walk(children,depth+1);
+      }
+    }
+    walk(cards);
+    if(!active){
+      if((records.kind!=='section'&&records.section!=null)||(records.kind!=='column'&&records.column!=null)){
+        throw Error('Invalid Trash entry');
+      }
+      if(records.kind==='section'){
+        const section=records.section;
+        if(!isRecord(section)||!isId(section.board)||!isId(section.col)||!isIndex(section.index)||!isText(section.name)){
+          throw Error('Invalid section in Trash');
+        }
+      }
+      if(records.kind==='column'){
+        const entry=records.column;
+        if(!isRecord(entry)||!isId(entry.board)||!isIndex(entry.index))throw Error('Invalid column in Trash');
+        column(entry.data);
+      }
+    }
+    normalizeCards(cards);
+  }
+
+  validateRecords(data,true);
+  const trashIds=new Set();
+  for(const entry of list(data.structureTrash14,'Trash',true)){
+    if(!isRecord(entry)||!isId(entry.id)||trashIds.has(entry.id)||!isText(entry.name)||
+      !['folder','board','column','section'].includes(entry.kind))throw Error('Invalid Trash entry');
+    trashIds.add(entry.id);
+    validateRecords(entry,false);
+  }
+  for(const key of ['columnColours','hiddenAccents14']){
+    if(!list(data[key],key,true).every(isText))throw Error('Invalid colour palette');
+  }
+  if(!/^#[0-9a-f]{6}$/i.test(data.accent))data.accent=S.accent;
+  if(!['inbox','all','today','calendar','archive','trash'].includes(data.nav)&&
+    !data.folders.some(folder=>folder.id===data.nav)&&!data.boards.some(board=>board.id===data.nav))data.nav='inbox';
+  return data;
+}
+async function readImport(input){let file=input.files?.[0],user=window.spacesIdentity?.user;if(!file)return;try{let raw=await file.text();if(!spacesUnlocked||window.spacesIdentity?.user!==user)return;let csv=/\.csv$/i.test(file.name),data=validateWorkspace(csv?csvWorkspace(raw):JSON.parse(raw));checkWorkspaceSize(JSON.stringify(data));let count=0;let n=a=>a.forEach(c=>{count++;n(c.sub||[])});n(data.cards);dialog('Review import',`<p class="import-summary"><strong>${count}</strong> tasks and notes, <strong>${data.folders.length}</strong> folders and <strong>${data.boards.length}</strong> boards${csv?`, <strong>${data.importInfo.columns}</strong> columns`:''}.</p>${csv&&!data.importInfo.hasColumns?'<p class="muted">No Column Name field found. Original sections cannot be reconstructed from this export.</p>':''}<p class="import-detail">${csv?'CSV may omit attachments, reminders and some other details.':'This restores a Spaces JSON backup.'}</p><div class="import-backup"><div><strong>Back up before replacing</strong><p>This import replaces your current Spaces data.</p></div><button type="button" class="integration-button" onclick="exportData()">Export current data</button></div>`,()=>{if(!spacesUnlocked||window.spacesIdentity?.user!==user)return;snapshot();S=data;selected='';full=false;search='';filing=false;closePop();commit('Import loaded. Saving changes…')},'Replace workspace');$('#pop .modal')?.classList.add('import-review')}catch(e){notify('Import failed: '+e.message);input.value=''}}
 
 
 // v0.8: document-like homepage, import fidelity and mobile interactions.
@@ -1644,7 +1762,7 @@ gcSetup=function(){
 };
 window.SpacesBridge={
   state:()=>JSON.parse(JSON.stringify(S,(k,v)=>k==='attachments'&&Array.isArray(v)?v.filter(a=>!a?.temporary):v)),
-  applyRemote:x=>{S=validateWorkspace(JSON.parse(JSON.stringify(x)));normalizeCards();selected='';full=false;search='';render()},
+  applyRemote:x=>{S=validateWorkspace(structuredClone(x));selected='';full=false;search='';render()},
   resetAccount:()=>{
     endCardDrag();
     spacesUnlocked=false;
@@ -1656,7 +1774,7 @@ window.SpacesBridge={
   unlock:()=>{spacesUnlocked=true;document.querySelector('#app').inert=false;document.querySelector('#pop').inert=false;render()},
   setCloudSave:fn=>{spacesCloudSave=fn||(()=>{})},
   setSettingsEnhancer:fn=>{spacesSettingsEnhancer=fn||(()=>{})},
-  notify,render,escape:E,card:id=>cget(id),commit,
+  notify,render,escape:E,card:id=>cget(id),commit,exportData,
   setCalendarToken:async(token,expires=3600)=>{
     const epoch=++gcEpoch;
     gcAccessExpired=false;gcToken=token;gcExpiry=Date.now()+Number(expires)*1000-30000;
@@ -1678,14 +1796,25 @@ window.SpacesBridge={
     }
   },
   clearCalendar:()=>{gcDisconnect()},
-  showGate:(title,body,button='')=>{document.querySelector('.spaces-gate')?.remove();let g=document.createElement('div');g.className='spaces-gate';g.innerHTML=`<div class="spaces-gate-card"><div class="spaces-gate-logo">S</div><h1>${E(title)}</h1><p>${E(body)}</p>${button}</div>`;document.body.append(g)},
+  showGate:(title,body='',actions='')=>{
+    document.querySelector('.spaces-gate')?.remove();
+    const gate=document.createElement('div');
+    gate.className='spaces-gate';
+    gate.innerHTML=`<div class="spaces-gate-content">
+      <div class="spaces-gate-logo" aria-hidden="true">S</div>
+      <h1>${E(title)}</h1>
+      ${body||actions?`${body?`<p>${E(body)}</p>`:''}${actions}`:
+        '<div class="spaces-gate-dots" role="status" aria-label="Loading Spaces"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>'}
+    </div>`;
+    document.body.append(gate);
+  },
   clearGate:()=>document.querySelector('.spaces-gate')?.remove(),
   lock:()=>{for(const selector of ['#app','#pop']){const el=document.querySelector(selector);el.inert=true;el.replaceChildren()}closePop()}
 };
 document.title='Spaces';
 SpacesBridge.resetAccount();
 SpacesBridge.lock();
-SpacesBridge.showGate('Spaces','Checking secure sign-in…');
+SpacesBridge.showGate('Spaces');
 </script>
 <script type="module">
 import {firebaseConfig} from './firebase-config.js';
@@ -1695,6 +1824,8 @@ import {getFirestore,doc,onSnapshot,runTransaction,serverTimestamp} from 'https:
 const B=window.SpacesBridge,T={calendar:'',drive:''};
 let auth,db,syncSession,unsubscribe=()=>{};
 let driveExpiresAt=0,driveConnection,connectionEpoch=0,driveExpired=false;
+let signingOut=false;
+const unlinkedDriveUploads=new Map();
 window.spacesIdentity={configured:false,user:null,sync:'Not configured',drive:false};
 const configured=firebaseConfig&&Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith('REPLACE_'));
 function authError(e){let code=String(e?.code||'');if(code.includes('popup-closed'))return 'Sign-in was cancelled.';if(code.includes('popup-blocked'))return 'Your browser blocked the sign-in window. Allow pop-ups and try again.';if(code.includes('unauthorized-domain'))return 'This domain is not authorised in Firebase Authentication.';return e?.message||'Sign-in failed.'}
@@ -1716,11 +1847,11 @@ async function scopedLogin(kind){
 }
 function syncStatus(text){window.spacesIdentity.sync=text;spacesEnhanceSettings()}
 function serial(){return JSON.stringify(B.state())}
-const partSize=180000, maxParts=40, maxSyncBytes=6*1024*1024;
+const partSize=180000, maxParts=40;
 const revisionOf=record=>record?.revision??record?.updatedAt?.valueOf()??null;
 const partRef=(ref,i)=>doc(ref,'chunks',String(i));
 function splitSnapshot(json){
-  if(new TextEncoder().encode(json).length>maxSyncBytes)throw Error('This backup is too large to sync. Export your current data before leaving.');
+  checkWorkspaceSize(json);
   const parts=[];
   for(let start=0,end;start<json.length;start=end){
     end=Math.min(start+partSize,json.length);
@@ -1758,39 +1889,51 @@ async function writeSnapshot(session,json){
   });
   return revision;
 }
+function writePendingSnapshot(session){
+  if(session.write)return session.write;
+  const json=serial();
+  if(json===session.saved)return Promise.resolve();
+  syncStatus('Saving…');
+  session.write=writeSnapshot(session,json).then(revision=>{
+    if(session!==syncSession)return;
+    session.revision=revision;
+    session.saved=json;
+    syncStatus('Synced');
+  }).catch(error=>{
+    if(session===syncSession)syncStatus('Changes not synced');
+    throw error;
+  }).finally(()=>{session.write=null});
+  return session.write;
+}
 function scheduleSave(){
   const session=syncSession;
-  if(!session?.ready || session.writing)return;
+  if(!session?.ready||session.write||signingOut)return;
   clearTimeout(session.timer);
   session.timer=setTimeout(async()=>{
-    if(session!==syncSession)return;
-    const json=serial();
-    if(json===session.saved)return;
-    session.writing=true;
-    syncStatus('Saving…');
-    try{
-      session.revision=await writeSnapshot(session,json);
-      if(session!==syncSession)return;
-      session.saved=json;
-      syncStatus('Synced');
-    }catch(e){
-      if(session===syncSession){
-        syncStatus('Changes not synced');
-        B.notify(e.code?'Sync failed. Export your data before leaving Spaces.':e.message);
-      }
+    if(session!==syncSession||signingOut)return;
+    try{await writePendingSnapshot(session)}
+    catch(error){
+      if(session===syncSession&&!signingOut)B.notify(error.code?'Sync failed. Export your data before leaving Spaces.':error.message);
       return;
-    }finally{session.writing=false}
-    if(session===syncSession && serial()!==session.saved)scheduleSave();
-    else if(session===syncSession && session.remote)refreshSnapshot(session);
+    }
+    if(session!==syncSession||signingOut)return;
+    if(serial()!==session.saved)scheduleSave();
+    else if(session.remote)refreshSnapshot(session);
   },700);
 }
+async function flushPendingChanges(session){
+  if(!session?.ready)return;
+  clearTimeout(session.timer);
+  if(session.write)await session.write;
+  while(session===syncSession&&serial()!==session.saved)await writePendingSnapshot(session);
+}
 async function refreshSnapshot(session){
-  if(session!==syncSession||session.writing||session.reading||!session.remote||serial()!==session.saved)return;
+  if(session!==syncSession||signingOut||session.write||session.reading||!session.remote||serial()!==session.saved)return;
   session.reading=true;
   session.remote=false;
   try{
     const latest=await readSnapshot(session.ref);
-    if(session!==syncSession||session.writing||serial()!==session.saved)return;
+    if(session!==syncSession||signingOut||session.write||serial()!==session.saved){session.remote=true;return}
     if(latest.revision!==session.revision && latest.state)B.applyRemote(latest.state);
     session.revision=latest.revision;
     session.saved=serial();
@@ -1803,25 +1946,63 @@ async function refreshSnapshot(session){
   }
 }
 async function startSync(u){
-  const session={ref:doc(db,'users',u.uid,'spaces','main'),revision:null,saved:'',timer:0,writing:false,reading:false,remote:false,ready:false};
+  const session={ref:doc(db,'users',u.uid,'spaces','main'),revision:null,saved:'',timer:0,write:null,reading:false,remote:false,ready:false};
   syncSession=session;
   session.saved=serial();
   syncStatus('Connecting…');
   try{
     const first=await readSnapshot(session.ref);
-    if(session!==syncSession)return;
-    if(first.state)B.applyRemote(first.state);
+    if(session!==syncSession)return false;
+    if(first.revision!==null||first.state!==null)B.applyRemote(first.state);
     session.revision=first.revision;
     session.saved=serial();
-    session.ready=true;
-    syncStatus('Synced');
     unsubscribe=onSnapshot(session.ref,{includeMetadataChanges:true},snap=>{
       if(session!==syncSession||!snap.exists()||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
       if(revisionOf(snap.data())===session.revision)return;
       session.remote=true;
       refreshSnapshot(session);
     },()=>{if(session===syncSession)syncStatus('Sync interrupted')});
-  }catch{if(session===syncSession){syncStatus('Sync unavailable');B.notify('Could not load your saved Spaces data.')}}
+    session.ready=true;
+    syncStatus('Synced');
+    return true;
+  }catch{
+    if(session===syncSession)syncStatus('Sync unavailable');
+    return false;
+  }
+}
+async function loadAccount(user){
+  const epoch=connectionEpoch;
+  B.showGate('Spaces');
+  const loaded=await startSync(user);
+  if(epoch!==connectionEpoch||auth.currentUser?.uid!==user.uid)return;
+  if(loaded){B.clearGate();B.unlock();return}
+  B.showGate('Could not load Spaces','Reconnect and try again to open your saved workspace.',
+    '<div class="actions"><button type="button" id="spaces-load-signout">Sign out</button><button type="button" class="primary" id="spaces-retry-load">Retry</button></div>');
+  document.getElementById('spaces-retry-load').onclick=()=>loadAccount(user);
+  document.getElementById('spaces-load-signout').onclick=async()=>{
+    try{await signOut(auth)}catch(error){B.notify(authError(error))}
+  };
+}
+async function requestSignOut(discard=false){
+  if(signingOut)return;
+  const session=syncSession,epoch=connectionEpoch;
+  signingOut=true;
+  for(const node of document.querySelectorAll('#app,#pop'))node.inert=true;
+  try{
+    if(!discard)await flushPendingChanges(session);
+    if(epoch===connectionEpoch)await signOut(auth);
+  }catch(error){
+    if(epoch!==connectionEpoch)return;
+    for(const node of document.querySelectorAll('#app,#pop'))node.inert=false;
+    if(!discard&&session?.ready&&serial()!==session.saved){
+      dialog('Changes haven’t synced',
+        '<p>Spaces couldn’t save your latest edits. Export a backup before signing out, or cancel to stay here.</p><button type="button" class="integration-button" id="spaces-export-before-signout">Export current data</button>',
+        ()=>requestSignOut(true),'Sign out without saving');
+      document.getElementById('spaces-export-before-signout').onclick=B.exportData;
+    }else B.notify(authError(error));
+  }finally{
+    if(epoch===connectionEpoch)signingOut=false;
+  }
 }
 window.addEventListener('beforeunload',event=>{
   if(syncSession && serial()!==syncSession.saved){event.preventDefault();event.returnValue=true}
@@ -1844,6 +2025,7 @@ function spacesEnhanceSettings(){
     <div class="integration-label"><strong>${name}</strong><small class="${connected?'integration-connected':''}">${status}</small></div>
     <button type="button" class="integration-button" id="${buttonId}" aria-label="${label} ${name}">${label}</button>
   </div>`;
+  const unlinked=unlinkedDriveUploads.get(user?.uid)||[];
   section.innerHTML=user?`<h3>Account</h3>
     <div class="integration-row account-row">
       <span class="integration-icon">${user.photoURL?`<img src="${E(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:ico('settings')}</span>
@@ -1854,11 +2036,18 @@ function spacesEnhanceSettings(){
     <div class="integration-list">
       ${row('calendar','Google Calendar',calendarConnected?'Connected':gcAccessExpired||gcToken?'Access expired':calendarKnown?'Reconnect needed':'Not connected',calendarConnected,'spaces-calendar',calendarConnected?'Manage':calendarKnown?'Reconnect':'Connect')}
       ${row('folder','Google Drive',driveConnected?'Connected':driveExpired?'Access expired':driveKnown?'Reconnect needed':'Not connected',driveConnected,'spaces-drive',driveConnected?'Disconnect':driveKnown?'Reconnect':'Connect')}
-    </div>`:'<h3>Account</h3><button type="button" class="integration-button" id="spaces-login">Continue with Google</button>';
+    </div>
+    ${unlinked.length?`<h3 class="integration-heading">Unlinked Drive uploads</h3><div class="integration-list">
+      ${unlinked.map(file=>`<div class="integration-row">
+        <span class="integration-icon">${ico('paperclip')}</span>
+        <div class="integration-label"><strong>${E(file.name)}</strong></div>
+        <a class="integration-button" href="${driveFileURL(file.driveFileId)}" target="_blank" rel="noopener noreferrer">Open in Drive</a>
+      </div>`).join('')}
+    </div>`:''}`:'<h3>Account</h3><button type="button" class="integration-button" id="spaces-login">Continue with Google</button>';
   const focused=previous?.contains(document.activeElement)?document.activeElement.id:'';
   if(previous)previous.replaceWith(section);else pane.querySelector('.modalhead').after(section);
   section.querySelector('#spaces-login')?.addEventListener('click',login);
-  section.querySelector('#spaces-signout')?.addEventListener('click',()=>signOut(auth));
+  section.querySelector('#spaces-signout')?.addEventListener('click',()=>requestSignOut());
   section.querySelector('#spaces-calendar')?.addEventListener('click',gcSetup);
   section.querySelector('#spaces-drive')?.addEventListener('click',driveConnected?disconnectDrive:window.spacesConnectDrive);
   if(focused)document.getElementById(focused)?.focus({preventScroll:true});
@@ -1913,8 +2102,10 @@ window.spacesConnectDrive=()=>{
   })();
   return driveConnection;
 };
-async function driveFetch(url,options={}){
+async function driveFetch(url,options={},checkAccount=()=>{}){
+  checkAccount();
   if(!driveAccessAvailable()&&!(await window.spacesConnectDrive()))throw Error('Google Drive is not connected.');
+  checkAccount();
   const token=T.drive;
   const response=await fetch(url,{...options,headers:{Authorization:'Bearer '+token,...options.headers}});
   if(response.status===401&&T.drive===token){
@@ -1928,10 +2119,98 @@ async function driveFetch(url,options={}){
   }
   return response;
 }
-async function driveFolder(){let q=encodeURIComponent("name='Spaces Attachments' and mimeType='application/vnd.google-apps.folder' and trashed=false"),r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)&pageSize=10`),x=await r.json();if(x.files?.[0])return x.files[0].id;r=await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Spaces Attachments',mimeType:'application/vnd.google-apps.folder'})});return (await r.json()).id}
-async function uploadDrive(file,parent){let fields='id,name,mimeType,size,webViewLink,webContentLink,thumbnailLink,createdTime',meta={name:file.name,parents:[parent],appProperties:{spacesAttachment:'true'}};if(file.size<=5*1024*1024){let form=new FormData();form.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));form.append('file',file);let r=await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=${fields}`,{method:'POST',body:form});return r.json()}let start=await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=${fields}`,{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)},body:JSON.stringify(meta)}),url=start.headers.get('Location');if(!url)throw Error('Google Drive did not start the upload.');let done=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+T.drive,'Content-Type':file.type||'application/octet-stream'},body:file});if(!done.ok)throw Error(`Google Drive upload failed (${done.status}).`);return done.json()}
-window.spacesUploadFiles=async(cardId,files)=>{if(!files.length)return;try{let parent=await driveFolder(),card=B.card(cardId);for(let file of files){B.notify('Uploading '+file.name+'…');let x=await uploadDrive(file,parent);card.attachments.push({name:x.name||file.name,size:Number(x.size||file.size),mimeType:x.mimeType||file.type,driveFileId:x.id,webViewLink:x.webViewLink||`https://drive.google.com/file/d/${encodeURIComponent(x.id)}/view`,thumbnailLink:x.thumbnailLink||'',createdTime:x.createdTime||new Date().toISOString()});B.commit()}B.notify(files.length===1?'Attachment uploaded to Drive':`${files.length} attachments uploaded to Drive`)}catch(e){B.notify(e.message)}};
-window.spacesPreviewDrive=a=>{let safe=encodeURIComponent(a.driveFileId);closePop();document.querySelector('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()"><div class="modal drivepreview" role="dialog" aria-label="Drive preview"><div class="modalhead"><strong>${B.escape(a.name)}</strong><div class="spacer"></div><button onclick="window.open('https://drive.google.com/file/d/${safe}/view','_blank','noopener,noreferrer')">Open in Drive</button><button onclick="closePop()" aria-label="Close">×</button></div><iframe src="https://drive.google.com/file/d/${safe}/preview" title="${B.escape(a.name)}" referrerpolicy="no-referrer"></iframe></div></div>`};
+function driveFileURL(id,action='view'){
+  return 'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/'+action;
+}
+async function driveFolder(request){
+  const query=encodeURIComponent("name='Spaces Attachments' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  const result=await request(`https://www.googleapis.com/drive/v3/files?q=${query}&spaces=drive&fields=files(id,name)&pageSize=10`);
+  const {files}=await result.json();
+  if(files?.[0])return files[0].id;
+  const created=await request('https://www.googleapis.com/drive/v3/files?fields=id',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:'Spaces Attachments',mimeType:'application/vnd.google-apps.folder'})
+  });
+  return (await created.json()).id;
+}
+async function uploadDrive(file,parent,request){
+  const fields='id,name,mimeType,size,webViewLink,thumbnailLink,createdTime';
+  const metadata={name:file.name,parents:[parent],appProperties:{spacesAttachment:'true'}};
+  if(file.size<=5*1024*1024){
+    const form=new FormData();
+    form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));
+    form.append('file',file);
+    const response=await request(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=${fields}`,{method:'POST',body:form});
+    return response.json();
+  }
+  const start=await request(`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=${fields}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)},
+    body:JSON.stringify(metadata)
+  });
+  const location=start.headers.get('Location');
+  if(!location)throw Error('Google Drive did not start the upload.');
+  const response=await request(location,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+  return response.json();
+}
+window.spacesUploadFiles=async(cardId,files)=>{
+  const uid=auth.currentUser?.uid,epoch=connectionEpoch;
+  if(!uid||!files.length)return;
+  const sameAccount=()=>epoch===connectionEpoch&&auth.currentUser?.uid===uid;
+  const checkAccount=()=>{
+    if(!sameAccount()||signingOut)throw Error('The Spaces session ended during the upload.');
+  };
+  const request=(url,options)=>driveFetch(url,options,checkAccount);
+  let linked=0,unlinked=0;
+  try{
+    const findCard=()=>{
+      const card=B.card(cardId);
+      return card&&!card.deleted?card:null;
+    };
+    if(!findCard())throw Error('Open an existing task or note before uploading.');
+    const parent=await driveFolder(request);
+    for(const file of files){
+      checkAccount();
+      if(!findCard())break;
+      B.notify('Uploading '+file.name+'…');
+      const uploaded=await uploadDrive(file,parent,request);
+      if(typeof uploaded.id!=='string'||!/^[\w-]+$/.test(uploaded.id))throw Error('Google Drive did not return a file ID.');
+      const attachment={
+        name:uploaded.name||file.name,size:Number(uploaded.size||file.size),mimeType:uploaded.mimeType||file.type,
+        driveFileId:uploaded.id,webViewLink:driveFileURL(uploaded.id),
+        thumbnailLink:uploaded.thumbnailLink||'',createdTime:uploaded.createdTime||new Date().toISOString()
+      };
+      const card=sameAccount()&&!signingOut?findCard():null;
+      if(!card){
+        const recovery=unlinkedDriveUploads.get(uid)||[];
+        recovery.push(attachment);
+        unlinkedDriveUploads.set(uid,recovery);
+        unlinked++;
+        break;
+      }
+      card.attachments.push(attachment);
+      linked++;
+      B.commit();
+    }
+    if(!sameAccount())return;
+    if(unlinked){
+      spacesEnhanceSettings();
+      B.notify('File saved to Drive. Find it in Settings under Unlinked Drive uploads.');
+    }else if(linked<files.length)B.notify('Upload stopped because the task or note was removed.');
+    else B.notify(linked===1?'Attachment uploaded to Drive':`${linked} attachments uploaded to Drive`);
+  }catch(error){if(sameAccount())B.notify(error.message)}
+};
+window.spacesPreviewDrive=attachment=>{
+  closePop();
+  document.querySelector('#pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closePop()">
+    <div class="modal drivepreview" role="dialog" aria-label="Drive preview">
+      <div class="modalhead"><strong>${B.escape(attachment.name)}</strong><div class="spacer"></div>
+        <a class="integration-button" href="${B.escape(driveFileURL(attachment.driveFileId))}" target="_blank" rel="noopener noreferrer">Open in Drive</a>
+        <button onclick="closePop()" aria-label="Close">×</button>
+      </div>
+      <iframe src="${B.escape(driveFileURL(attachment.driveFileId,'preview'))}" title="${B.escape(attachment.name)}" referrerpolicy="no-referrer"></iframe>
+    </div></div>`;
+};
 window.spacesDownloadDrive=async a=>{try{let r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(a.driveFileId)}?alt=media`),blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=a.name||'attachment';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){B.notify(e.message)}};
 if(!configured){window.spacesIdentity.sync='Setup required';B.showGate('Spaces setup required','Add your Firebase web configuration to firebase-config.js before hosting this app. No credential has been invented or embedded.','<p class="spaces-security-note">See SETUP.md in the deployment folder.</p>')}else{
   window.spacesIdentity.configured=true;
@@ -1943,15 +2222,13 @@ if(!configured){window.spacesIdentity.sync='Setup required';B.showGate('Spaces s
     if(u?.uid===window.spacesIdentity.user?.uid && syncSession)return;
     clearTimeout(syncSession?.timer);unsubscribe();syncSession=null;
     connectionEpoch++;
+    signingOut=false;
     T.calendar='';driveConnection=null;clearDriveSession(false);
     B.lock();B.resetAccount();
     window.spacesIdentity.user=u;
     window.spacesIdentity.drive=false;
     if(!u){window.spacesIdentity.sync='Signed out';gate();return}
-    B.showGate('Spaces','Loading your private data…');
-    await startSync(u);
-    if(auth.currentUser?.uid!==u.uid)return;
-    B.clearGate();B.unlock();
+    await loadAccount(u);
   });
 }
 </script></body></html>

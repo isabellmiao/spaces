@@ -430,9 +430,8 @@ a.integration-button{display:inline-flex;align-items:center;justify-content:cent
 }
 
 /* Inline list editing and compact capture share the existing theme and type scale. */
-.inline-title-edit{flex:none;width:28px;height:28px;padding:4px;opacity:0;color:var(--muted)}
-.item:hover .inline-title-edit,.item:focus-within .inline-title-edit{opacity:1}
-.inline-title-edit svg,.group-order-row button svg{width:16px;height:16px}
+.group-order-row button svg{width:16px;height:16px}
+@media(min-width:761px) and (pointer:fine){.main .item .rowtitle{display:inline-block;max-width:100%;vertical-align:top;cursor:text}.main .item.editing-inline .rowtitle{display:block;width:100%}}
 .inline-title-input{width:100%;min-width:0;box-sizing:border-box;font:inherit;line-height:inherit;padding:2px 5px;border:1px solid var(--accent);border-radius:5px;background:transparent}
 .editing-inline .rowtitle{overflow:visible;white-space:normal}
 .quick13{width:min(480px,calc(100vw - 32px));min-width:0;box-sizing:border-box;overflow-x:hidden}
@@ -445,7 +444,7 @@ a.integration-button{display:inline-flex;align-items:center;justify-content:cent
 .group-order-row span{flex:1;min-width:0;overflow-wrap:anywhere}
 .group-order-row button{width:36px;height:36px;display:grid;place-items:center;flex:none}
 .group-order-row button:disabled{opacity:.3;cursor:default}
-@media(max-width:760px),(pointer:coarse){.inline-title-edit{display:none}.group-order-row button{width:44px;height:44px}.quick13{max-height:calc(100dvh - 24px)}}
+@media(max-width:760px),(pointer:coarse){.group-order-row button{width:44px;height:44px}.quick13{max-height:calc(100dvh - 24px)}}
 
 </style></head><body><div id="app"></div><div id="pop"></div><div id="toast" class="toast hidden" role="status"></div><script>
 const $=s=>document.querySelector(s), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const id=()=>Math.random().toString(36).slice(2,10);const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const rel=n=>{let d=new Date();d.setDate(d.getDate()+n);return day(d)};const dateLabel=x=>x?x===day()?'Today':new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
@@ -458,7 +457,7 @@ function toggleFolder(i){let f=fget(i);f.open=!f.open;save();render()}
 function getCards(){let source=(search||['today','week','all','calendar','trash','archive'].includes(S.nav))?walkCards().filter(({card:c,parent})=>{if(!parent)return true;if(['trash','archive'].includes(S.nav))return true;let p=parent;while(p){if(p.deleted||p.archived)return false;p=parentOf(p.id)}return true}).map(x=>x.card):S.cards;let a=source.filter(c=>S.nav==='trash'?c.deleted:S.nav==='archive'?c.archived&&!c.deleted:!c.deleted&&!c.archived);if(search){let q=search.toLowerCase();a=a.filter(c=>[c.title,c.body.replace(/<[^>]*>/g,' '),c.tags,...c.sub.map(x=>x.title),...c.check.map(x=>x.title)].join(' ').toLowerCase().includes(q))}else if(bget(S.nav))a=a.filter(c=>c.board===S.nav);else if(S.nav==='inbox'&&currentInboxGroup()!=='Folder')a=a.filter(c=>!c.board&&!c.folder);else if(S.nav==='today')a=a.filter(c=>c.type==='Task'&&c.due&&c.due<=day());else if(S.nav==='week')a=a.filter(c=>c.type==='Task'&&isDueThisWeek(c.due));else if(S.nav==='all')a=a.filter(c=>c.type==='Task');if(hideDone&&!['trash','archive','calendar'].includes(S.nav))a=a.filter(c=>!c.done);if(sort==='Alphabetical')a.sort((a,b)=>a.title.localeCompare(b.title));if(sort==='Due date')a.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));if(sort==='Priority'){let p=['Urgent','High','Medium','Low','None'];a.sort((a,b)=>p.indexOf(a.priority)-p.indexOf(b.priority))}return a.sort((a,b)=>Number(b.pin)-Number(a.pin))}
 function meta(c){return `${c.pin&&S.nav!=='inbox'?'<span title="Pinned">⌖</span>':''}${c.priority!=='None'?`<span class="pill" style="color:${c.priority==='High'||c.priority==='Urgent'?'#ad5b50':'var(--accent-ink)'}">⚑ ${E(c.priority)}</span>`:''}${c.type==='Task'&&c.due?`<span class="${c.due<day()&&!c.done?'overdue':''}">${dateLabel(c.due)}</span>`:''}${c.type==='Task'&&c.status==='In progress'?'<span class="pill">In progress</span>':''}${c.sub.length?`<span>☑ ${c.sub.filter(s=>s.done).length}/${c.sub.length}</span>`:''}${c.type==='Task'&&c.repeat?'<span>↻</span>':''}${c.attachments.length?`<span title="Attachments">${ico('paperclip')}</span>`:''}`}
 function checkbox(c,selectable=false){if(bulk&&selectable)return `<input class="checkpick" type="checkbox" aria-label="Select ${E(c.title)}" ${picks.has(c.id)?'checked':''} onclick="event.stopPropagation();pick('${c.id}')">`;return c.type==='Task'?`<input type="checkbox" aria-label="Complete ${E(c.title)}" ${c.done?'checked':''} onclick="event.stopPropagation();toggleDone('${c.id}')">`:`<span class="noteicon" title="Note">${ico('note')}</span>`}
-let collapsedChildren=new Set();function toggleChildren(i){collapsedChildren.has(i)?collapsedChildren.delete(i):collapsedChildren.add(i);render()}function row(c,depth=0){let nested=!!bget(S.nav)||!!fget(S.nav)||['inbox','all','today','week'].includes(S.nav);let kids=nested?visibleChildren(c).filter(t=>!rowScope||rowScope.has(t.id)):[];return `<div tabindex="0" data-rowid="${c.id}" class="item ${depth?'childitem':''} ${selected===c.id?'selected':''} ${c.done?'done':''}" style="--depth:${depth}" draggable="true" ondragstart="drag(event,'${c.id}')" onclick="openCard('${c.id}')" oncontextmenu="event.preventDefault();cardMenu(event,'${c.id}')">${kids.length?`<button class="childtoggle" title="${collapsedChildren.has(c.id)?'Expand':'Collapse'} subtasks" onclick="event.stopPropagation();toggleChildren('${c.id}')">${ico(collapsedChildren.has(c.id)?'chevron':'down')}</button>`:'<span class="childtoggle blank"></span>'}${checkbox(c,true)}<div class="title" data-cardtitle="${c.id}"><span class="rowtitle">${titleHTML(c.title)||'Untitled task'}</span>${!depth&&rowScope&&parentOf(c.id)?`<span class="parenthint" title="Parent task">${ico('chevron')} ${E(parentOf(c.id).title)}</span>`:''}</div><button type="button" class="inline-title-edit iconbtn" aria-label="Edit title" title="Edit title" onclick="event.stopPropagation();editListTitle(this.closest('[data-rowid]'),'${c.id}')">${ico('edit')}</button><div class="meta">${meta(c)}${!bget(S.nav)&&c.board?`<span class="boardmeta" title="${E(bget(c.board)?.name)}">${E(bget(c.board)?.name)}</span>`:''}</div>${S.nav==='inbox'&&filing?fileButton(c):''}</div>${kids.length&&!collapsedChildren.has(c.id)?kids.map(x=>row(x,depth+1)).join(''):''}`}
+let collapsedChildren=new Set();function toggleChildren(i){collapsedChildren.has(i)?collapsedChildren.delete(i):collapsedChildren.add(i);render()}function row(c,depth=0){let nested=!!bget(S.nav)||!!fget(S.nav)||['inbox','all','today','week'].includes(S.nav);let kids=nested?visibleChildren(c).filter(t=>!rowScope||rowScope.has(t.id)):[];return `<div tabindex="0" data-rowid="${c.id}" class="item ${depth?'childitem':''} ${selected===c.id?'selected':''} ${c.done?'done':''}" style="--depth:${depth}" draggable="true" ondragstart="drag(event,'${c.id}')" onclick="openCard('${c.id}')" oncontextmenu="event.preventDefault();cardMenu(event,'${c.id}')">${kids.length?`<button class="childtoggle" title="${collapsedChildren.has(c.id)?'Expand':'Collapse'} subtasks" onclick="event.stopPropagation();toggleChildren('${c.id}')">${ico(collapsedChildren.has(c.id)?'chevron':'down')}</button>`:'<span class="childtoggle blank"></span>'}${checkbox(c,true)}<div class="title" data-cardtitle="${c.id}"><span class="rowtitle" onclick="if(!mobileWorkspace()&&!bulk){event.stopPropagation();editListTitle(this.closest('[data-rowid]'),'${c.id}')}">${titleHTML(c.title,true)||'Untitled task'}</span>${!depth&&rowScope&&parentOf(c.id)?`<span class="parenthint" title="Parent task">${ico('chevron')} ${E(parentOf(c.id).title)}</span>`:''}</div><div class="meta">${meta(c)}${!bget(S.nav)&&c.board?`<span class="boardmeta" title="${E(bget(c.board)?.name)}">${E(bget(c.board)?.name)}</span>`:''}</div>${S.nav==='inbox'&&filing?fileButton(c):''}</div>${kids.length&&!collapsedChildren.has(c.id)?kids.map(x=>row(x,depth+1)).join(''):''}`}
 function kcard(c){return `<div tabindex="0" data-rowid="${c.id}" class="kcard ${selected===c.id?'selected':''} ${c.done?'done':''}" draggable="true" ondragstart="drag(event,'${c.id}')" onclick="openCard('${c.id}')" oncontextmenu="event.preventDefault();cardMenu(event,'${c.id}')"><div class="krow">${checkbox(c,true)}<div class="ctitle">${titleHTML(c.title)}</div></div><div class="kmeta">${meta(c)}</div>${visibleChildren(c).length?`<div class="kchildren"><button class="childtoggle" title="Toggle subtasks" onclick="event.stopPropagation();toggleChildren('${c.id}')">${ico(collapsedChildren.has(c.id)?'chevron':'down')} Subtasks</button>${collapsedChildren.has(c.id)?'':kanbanChildren(c)}</div>`:''}</div>`}function kanbanChildren(c,depth=0){return visibleChildren(c).map(t=>`<div style="padding-left:${depth*12}px" class="ksub" data-rowid="${t.id}" draggable="true" ondragstart="drag(event,'${t.id}')" onclick="event.stopPropagation();openCard('${t.id}')">${checkbox(t,true)}<span class="${t.done?'completedtext':''}">${E(t.title)||'Untitled task'}</span></div>${kanbanChildren(t,depth+1)}`).join('')}
 function groups(col,a){let g=[];if(col.mode==='manual')g=[...col.sections.map(n=>[n,a.filter(c=>c.section===n)]),['',a.filter(c=>!col.sections.includes(c.section))]];else if(col.mode==='status')g=['In progress','Not started','On hold','Completed','Notes'].map(n=>[n,a.filter(c=>(c.type==='Note'?'Notes':c.status)===n)]);else if(col.mode==='priority')g=['Urgent','High','Medium','Low','None'].map(n=>[n,a.filter(c=>c.priority===n)]);else if(col.mode==='type')g=['Task','Note'].map(n=>[n,a.filter(c=>c.type===n)]);else g=[['',a]];return g}
 function list(a,b){if(S.nav==='inbox'&&!search)return inboxList(a);if(b&&!search)return b.columns.map(col=>`<div class="group"><div class="grouphead"><span class="dot" style="background:${E(columnColour(col))}"></span>${E(col.name)}<span class="spacer"></span><button onclick="quick('${col.id}')">＋</button></div>${groups(col,a.filter(c=>c.col===col.id)).map(([n,x])=>`${n?`${sectionHead11(col,n)}`:''}${treeRows(x)}`).join('')}</div>`).join('');let g=search?[['Search results',a]]:S.nav==='inbox'?[['Pinned',a.filter(c=>c.pin)],['Tasks',a.filter(c=>!c.pin&&c.type==='Task')],['Notes',a.filter(c=>!c.pin&&c.type==='Note')]]:S.nav==='today'?[['Overdue',a.filter(c=>c.due<day())],['Today',a.filter(c=>c.due===day())]]:S.nav==='all'?[['Dated',a.filter(c=>c.due)],['No due date',a.filter(c=>!c.due)]]:[['',a]];return orderedListGroups(g).filter(x=>x[1].length).map(([n,x])=>`<div class="group">${n?`<div class="grouphead">${n}</div>`:''}${treeRows(x)}</div>`).join('')||'<div class="empty">Nothing here yet.</div>'}
@@ -472,7 +471,7 @@ const icons={note:'<path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8"/>',cale
   scheduleOpen=!scheduleOpen;
   $('#schedulebox').classList.toggle('hidden',!scheduleOpen);
   $('[aria-controls="schedulebox"]')?.setAttribute('aria-expanded',String(scheduleOpen));
-}function fmtBtn(label,cmd,inner,v){return `<button type="button" title="${label}" aria-label="${label}" onclick="fmt('${cmd}'${v?`, '${v}'`:''})">${inner}</button>`}function richToolbar(){return `<div class="richbar" role="toolbar" aria-label="Text formatting" onmousedown="if(event.target.closest('button'))event.preventDefault()"><div class="formatgroup">${dropControl('Font','Arial',['Arial','Georgia','Verdana','Courier New'],'fontName','font')}${dropControl('Font size','14',Array.from({length:15},(_,i)=>String(i+10)),'fontPx','size')}</div><div class="formatgroup">${fmtBtn('Bold','bold','<b>B</b>')}${fmtBtn('Italic','italic','<i>I</i>')}${fmtBtn('Underline','underline','<u>U</u>')}<button class="colourtool" aria-label="Text colour" title="Text colour" onclick="colourMenu(event,'foreColor')">A<span class="swatch" style="background:var(--accent)"></span></button><button class="colourtool" title="Highlight colour" aria-label="Highlight colour" onclick="colourMenu(event,'hiliteColor')"><span style="background:#f5e4a4;padding:1px 4px;border-radius:2px">A</span></button></div><div class="formatgroup">${fmtBtn('Bulleted list','insertUnorderedList',ico('bullets'))}${fmtBtn('Numbered list','insertOrderedList',ico('numbered'))}${fmtBtn('Heading','formatBlock','H','h3')}<button type="button" aria-label="Quote or normal text" title="Quote or normal text" onclick="toggleRichQuote()">❝</button><button title="Insert checklist" aria-label="Insert checklist" onclick="insertChecklist()">${ico('check')}</button></div><div class="formatgroup"><button title="Insert table" aria-label="Insert table" onclick="insertTable()">${ico('table')}</button><button title="Insert link" aria-label="Insert link" onclick="insertLink()">${ico('link')}</button><button title="Insert image" aria-label="Insert image" onclick="$('#imagefile').click()">${ico('image')}</button><input id="imagefile" type="file" accept="image/*" hidden onchange="insertImage(this)"></div></div>`}
+}function fmtBtn(label,cmd,inner,v){return `<button type="button" title="${label}" aria-label="${label}" onclick="fmt('${cmd}'${v?`, '${v}'`:''})">${inner}</button>`}function richToolbar(){return `<div class="richbar" role="toolbar" aria-label="Text formatting" onmousedown="if(event.target.closest('button'))event.preventDefault()"><div class="formatgroup">${dropControl('Font','Arial',['Arial','Georgia','Verdana','Courier New'],'fontName','font')}${dropControl('Font size','14',Array.from({length:15},(_,i)=>String(i+10)),'fontPx','size')}</div><div class="formatgroup">${fmtBtn('Bold','bold','<b>B</b>')}${fmtBtn('Italic','italic','<i>I</i>')}${fmtBtn('Underline','underline','<u>U</u>')}${fmtBtn('Clear formatting','removeFormat','T<sub>×</sub>')}<button class="colourtool" aria-label="Text colour" title="Text colour" onclick="colourMenu(event,'foreColor')">A<span class="swatch" style="background:var(--accent)"></span></button><button class="colourtool" title="Highlight colour" aria-label="Highlight colour" onclick="colourMenu(event,'hiliteColor')"><span style="background:#f5e4a4;padding:1px 4px;border-radius:2px">A</span></button></div><div class="formatgroup">${fmtBtn('Bulleted list','insertUnorderedList',ico('bullets'))}${fmtBtn('Numbered list','insertOrderedList',ico('numbered'))}${fmtBtn('Heading','formatBlock','H','h3')}<button type="button" aria-label="Quote or normal text" title="Quote or normal text" onclick="toggleRichQuote()">❝</button><button title="Insert checklist" aria-label="Insert checklist" onclick="insertChecklist()">${ico('check')}</button></div><div class="formatgroup"><button title="Insert table" aria-label="Insert table" onclick="insertTable()">${ico('table')}</button><button title="Insert link" aria-label="Insert link" onclick="insertLink()">${ico('link')}</button><button title="Insert image" aria-label="Insert image" onclick="$('#imagefile').click()">${ico('image')}</button><input id="imagefile" type="file" accept="image/*" hidden onchange="insertImage(this)"></div></div>`}
 function dropControl(label,value,options,action,kind='property'){let payload=E(JSON.stringify(options));return `<button type="button" class="customselect ${kind}" aria-label="${E(label)}" aria-haspopup="listbox" onclick="dropMenu(event,${payload},'${action}')"><span>${E(value)}</span>${ico('down')}</button>`}function dropMenu(e,opts,action){let anchor=e.currentTarget;if($('#pop').dataset.anchor===anchor.getAttribute('aria-label')&&$('.dropdown')){closePop();return}let label=anchor.getAttribute('aria-label');let val=anchor.querySelector('span').textContent;showDrop(anchor,opts.map(v=>`<button role="option" aria-selected="${v===val}" data-value="${E(v)}" onclick="selectDrop(this,'${action}')"><span>${E(v)}</span>${v===val?ico('check'):''}</button>`).join(''),label)}function showDrop(anchor,html,label){closePop();let p=document.createElement('div');p.className='menu dropdown';p.setAttribute('role','listbox');p.setAttribute('aria-label',label);p.innerHTML=html;$('#pop').append(p);$('#pop').dataset.anchor=label;anchor.setAttribute('aria-expanded','true');let r=anchor.getBoundingClientRect();p.style.minWidth=Math.max(110,r.width)+'px';p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-8))+'px';return p}function selectDrop(el,action){let v=el.dataset.value,label=$('#pop').dataset.anchor,anchor=[...document.querySelectorAll('.customselect')].find(x=>x.getAttribute('aria-label')===label);closePop();if(action==='fontName'||action==='fontPx'){if(anchor)anchor.querySelector('span').textContent=v;if(action==='fontPx'){fmt('fontSize','7');$('#rich').querySelectorAll('font[size="7"]').forEach(x=>{x.removeAttribute('size');x.style.fontSize=v+'px'});richSave()}else fmt(action,v)}else setCard(selected,action,v==='Priority'?'None':v)}function colourMenu(e,cmd){let a=e.currentTarget;rememberSelection();let label=a.getAttribute('aria-label');if($('#pop').dataset.anchor===label&&$('.dropdown')){closePop();return}let colours=cmd==='foreColor'?['#25242A','#797681','#B43C45','#B76B24','#94751B','#387B57','#277F8C','#426CA9','#8067B2','#B14F84']:['#FFF2B5','#F9DBCE','#F6D6E5','#E7DDF6','#DCE9FD','#D5F0F1','#DDEEDC','#EBE9EF','#FFFFFF'];let p=showDrop(a,`<div class="palette"><div class="palheading">${label}</div><div class="swatches">${colours.map(c=>`<button aria-label="${c}" title="${c}" style="--sw:${c}" onclick="applyColour('${cmd}','${c}')"></button>`).join('')}</div><button class="paletteclear" onclick="applyColour('${cmd}','${cmd==='foreColor'?'#25242A':'transparent'}')">${cmd==='foreColor'?'Default text colour':'No highlight'}</button><details><summary>Custom colour</summary><div class="customcolour"><input aria-label="Custom hex colour" placeholder="#8067B2" maxlength="7" oninput="this.style.borderColor=/^#[0-9a-f]{6}$/i.test(this.value)?this.value:''"><button class="primary" onclick="let v=this.previousElementSibling.value;if(/^#[0-9a-f]{6}$/i.test(v))applyColour('${cmd}',v);else notify('Enter a six-digit hex colour')">Apply</button></div></details></div>`,label);p.classList.add('colourmenu');p.style.left=Math.max(8,Math.min(a.getBoundingClientRect().left,innerWidth-p.offsetWidth-8))+'px'}function applyColour(cmd,v){closePop();fmt(cmd,v)}function richQuoteAtCursor(){
   const editor=$('#rich'),selection=getSelection();
   if(!editor||!selection?.rangeCount)return null;
@@ -1205,7 +1204,7 @@ let filing=false;
 function fileButton(c){return `<button class="filedest" title="Move to folder or board" aria-label="File ${E(c.title)}" onclick="event.stopPropagation();movePicker('${c.id}',event)">${ico('folder')}<span>Move to</span>${ico('down')}</button>`}
 function editListTitle(row,cardId){
   const card=cget(cardId),title=row?.querySelector('.rowtitle');
-  if(!card||!title||title.querySelector('input'))return;
+  if(bulk||!card||!title||title.querySelector('input'))return;
   const input=document.createElement('input');
   input.className='inline-title-input';
   input.setAttribute('aria-label','Edit title');
@@ -1219,7 +1218,7 @@ function editListTitle(row,cardId){
     row.classList.remove('editing-inline');
     const value=input.value.trim(),current=cget(cardId);
     if(saveTitle&&current&&value&&value!==current.title){snapshot();current.title=value;commit()}
-    else title.innerHTML=titleHTML(current?.title)||'Untitled task';
+    else title.innerHTML=titleHTML(current?.title,true)||'Untitled task';
   };
   input.addEventListener('click',event=>event.stopPropagation());
   input.addEventListener('pointerdown',event=>event.stopPropagation());
@@ -1231,10 +1230,6 @@ function editListTitle(row,cardId){
   });
   input.addEventListener('blur',()=>finish(true));
   input.focus();input.select();
-}
-function editCardInMain(cardId){
-  if(!cget(cardId))return;
-  rememberMobileEditor(cardId);selected=cardId;full=true;scheduleOpen=false;expandedSubs.clear();render();
 }
 function cardMenu(e,id){
   const card=cget(id),anchor=e.currentTarget;
@@ -1248,11 +1243,6 @@ function cardMenu(e,id){
     ['Duplicate','duplicate',()=>duplicate(id)],
     [card.archived?'Unarchive':'Archive',card.archived?'restore':'archive',()=>archiveCard(id)]
   ];
-  if(!mobileWorkspace()){
-    const row=document.querySelector('.main .item[data-rowid="'+CSS.escape(id)+'"]');
-    if(row)items.unshift(['Edit title','edit',()=>editListTitle(row,id)]);
-    items.unshift(['Edit in main view','edit',()=>editCardInMain(id)]);
-  }
   if(!card.deleted&&!card.archived){
     items.push(['Make subtask of…','subtask',()=>chooseTaskParent(id)]);
     if(parentOf(id))items.push(['Move to top level','up',()=>moveTaskParent(id,'')]);
@@ -1269,7 +1259,7 @@ function cardMenu(e,id){
     items[Number(button.dataset.action)][2]();
   });
 }
-document.addEventListener('keydown',e=>{let row=e.target.closest('[data-rowid]');if(!row||e.target!==row)return;if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();cardMenu({currentTarget:row},row.dataset.rowid)}else if(e.key==='F2'&&!mobileWorkspace()){e.preventDefault();editListTitle(row,row.dataset.rowid)}else if(e.key==='Enter'){e.preventDefault();openCard(row.dataset.rowid)}});
+document.addEventListener('keydown',e=>{let row=e.target.closest('[data-rowid]');if(!row||e.target!==row)return;if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();cardMenu({currentTarget:row},row.dataset.rowid)}else if(e.key==='F2'&&!mobileWorkspace()&&!bulk){e.preventDefault();editListTitle(row,row.dataset.rowid)}else if(e.key==='Enter'){e.preventDefault();openCard(row.dataset.rowid)}});
 // Outside click closes the detail pane; opening another card or using a popover must not dismiss it.
 document.addEventListener('click',e=>{if(!selected||full||e.target.closest('.editor,#pop,.item,.kcard,.ksub,.datatable tr,.calitem,.event,.weekevent,.side,button,input,textarea,select,[contenteditable]'))return;if(e.target.closest('.main')){selected='';full=false;render()}});
 let origMoveDestination=moveDestination;moveDestination=function(i,b,f){if(filing&&S.nav==='inbox'){selected='';full=false}origMoveDestination(i,b,f)};
@@ -1416,7 +1406,10 @@ async function readImport(input){let file=input.files?.[0],user=window.spacesIde
 function splitEmoji(s){let g=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(String(s||''))][0]?.segment||'';return /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]/u.test(g)?{emoji:g,name:s.slice(g.length).trim()}:{emoji:'',name:s}}
 for(let x of [...S.folders,...S.boards]){let em=splitEmoji(x.name);if(em.emoji&&em.name){x.emoji=x.emoji||em.emoji;x.name=em.name}}
 function inlineMD(s){let out='',last=0;let re=/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>]+)|\*\*([^*\n]+)\*\*|__([^_\n]+)__|`([^`\n]+)`|\*([^*\n]+)\*/gi;for(let m of String(s).matchAll(re)){out+=E(s.slice(last,m.index));if(m[1]||m[3]){let url=m[2]||m[3],trail='';if(m[3]){trail=url.match(/[.,;!?]+$/)?.[0]||'';url=url.slice(0,url.length-trail.length)}out+=`<a href="${E(url)}" target="_blank" rel="noopener noreferrer">${E(m[1]||url)}</a>${E(trail)}`}else if(m[4]||m[5])out+='<strong>'+E(m[4]||m[5])+'</strong>';else if(m[6])out+='<code>'+E(m[6])+'</code>';else out+='<em>'+E(m[7])+'</em>';last=m.index+m[0].length}return out+E(s.slice(last))}
-function titleHTML(s){return inlineMD(String(s||'')).replace(/<a /g,'<a onclick="event.stopPropagation()" ')}
+function titleHTML(s,editable=false){
+  const click=editable?"if(!mobileWorkspace()&&!bulk&&!event.metaKey&&!event.ctrlKey){event.preventDefault()}else{event.stopPropagation()}":"event.stopPropagation()";
+  return inlineMD(String(s||'')).replace(/<a /g,`<a onclick="${click}" `);
+}
 function markdownBody(s){let out=[],mode='',close=()=>{if(mode)out.push('</'+mode+'>');mode=''};for(let line of String(s||'').replace(/\r\n?/g,'\n').split('\n')){let m=line.match(/^\s*(▫|▪|[-*+]\s+\[[ xX]\])\s*(.*)$/);if(m){close();if(m[2].trim())out.push(`<div class="inlinecheck"><input type="checkbox" contenteditable="false" ${m[1]==='▪'||/\[[xX]\]/.test(m[1])?'checked':''}> <span>${inlineMD(m[2])}</span></div>`);continue}m=line.match(/^\s*(?:[-*+•]\s+)(.*)$/);let n=line.match(/^\s*\d+[.)]\s+(.*)$/);if(m||n){let k=m?'ul':'ol';if(mode!==k){close();out.push('<'+k+'>');mode=k}out.push('<li>'+inlineMD((m||n)[1])+'</li>');continue}close();let h=line.match(/^(#{1,6})\s+(.*)$/);if(h){let k=h[1].length;out.push(`<h${k}>${inlineMD(h[2])}</h${k}>`)}else if(line.startsWith('> '))out.push('<blockquote>'+inlineMD(line.slice(2))+'</blockquote>');else out.push(line?'<div>'+inlineMD(line)+'</div>':'<div><br></div>')}close();return s?out.join(''):''}
 function autoBlock(field){
   if(CSS.supports('field-sizing','content'))return;
@@ -1992,7 +1985,7 @@ function listDragGroup(row){
   return row.closest('.card-drop-group,.inboxgroup,.block,.content');
 }
 function canNestTask(source,target){
-  if(!['Task','Note'].includes(source.type)||target.type!=='Task'||source===target||target.archived||target.deleted)return false;
+  if(!['Task','Note'].includes(source.type)||!['Task','Note'].includes(target.type)||source===target||target.archived||target.deleted)return false;
   return !walkCards(source.sub||[]).some(({card})=>card===target);
 }
 function moveTaskParent(sourceId,targetId,topLevelPlacement){
@@ -2020,7 +2013,9 @@ function moveTaskParent(sourceId,targetId,topLevelPlacement){
     }
   }
   if(target){
-    for(const key of ['board','folder','col','section'])source[key]=target[key]||'';
+    for(const {card} of walkCards([source])){
+      for(const key of ['board','folder','col','section'])card[key]=target[key]||'';
+    }
   }
   commit(target?'Moved into '+target.title:'Moved to top level');
   return true;
@@ -2033,12 +2028,12 @@ function chooseTaskParent(sourceId){
   const records=walkCards(),parents=new Map(records.map(({card,parent})=>[card,parent]));
   const excluded=new Set([source,parents.get(source),...walkCards(source.sub||[]).map(({card})=>card)]);
   const choices=records.filter(({card,parent})=>{
-    if(excluded.has(card)||card.type!=='Task'||card.deleted||card.archived||hiddenFolders.has(card.folder)||(card.board&&!visibleBoards.has(card.board)))return false;
+    if(excluded.has(card)||!['Task','Note'].includes(card.type)||card.deleted||card.archived||hiddenFolders.has(card.folder)||(card.board&&!visibleBoards.has(card.board)))return false;
     for(let node=parent;node;node=parents.get(node))if(node.deleted||node.archived)return false;
     return true;
-  }).map(({card})=>`<option value="${E(card.id)}">${E(card.title||'Untitled task')} · ${E(cardPath(card))}</option>`);
-  if(!choices.length){notify('No other tasks are available to nest under.');return}
-  dialog('Make subtask of…',`<label class="row">Parent task<select name="parent" required><option value="">Choose a task</option>${choices.join('')}</select></label>`,form=>{
+  }).map(({card})=>`<option value="${E(card.id)}">${E(card.title||'Untitled item')} · ${E(card.type)} · ${E(cardPath(card))}</option>`);
+  if(!choices.length){notify('No other tasks or notes are available to nest under.');return}
+  dialog('Make subtask of…',`<label class="row">Parent task or note<select name="parent" required><option value="">Choose a task or note</option>${choices.join('')}</select></label>`,form=>{
     closePop();
     moveTaskParent(sourceId,form.elements.parent.value);
   },'Move');
@@ -2073,7 +2068,7 @@ function chooseCardDrop(event,dragState){
     }
     return {element:row,promote:true};
   }
-  if(neighbor&&neighbor.card.type==='Task'&&neighbor.card!==source.parent){
+  if(neighbor&&neighbor.card!==source.parent){
     if(!onEdge&&canNestTask(card,neighbor.card))return {element:row,nest:neighbor.card};
   }
   if(!source.parent && neighbor?.parent){

@@ -1,4 +1,4 @@
-// Data-only FCM messages. This worker has no fetch handler, login credentials, or task cache.
+// Data-only messages carry opaque references. Resolve reminder titles on this device.
 const scope=new URL(self.registration.scope);
 const binding=new URL('spaces-device-binding',scope).href;
 const cacheName='spaces-push-'+scope.pathname;
@@ -9,20 +9,34 @@ async function bound(device){
   const record=await (await caches.open(cacheName)).match(binding);
   return validKey(device)&&record&&await record.text()===device;
 }
+async function reminderLabel(device,task){
+  try{
+    const response=await (await caches.open(cacheName)).match(new URL('spaces-reminder-labels',scope).href);
+    if(!response)return;
+    const record=await response.json();
+    if(record.device===device)return record.labels?.[task];
+  }catch{/* A missing browser cache must not prevent the notification. */}
+}
 async function showSpacesPush(data){
   if(data?.kind!=='spaces-v1'||!validKey(data.tag)||!await bound(data.device))return;
   const test=data.test==='1';
   if(!test&&!validKey(data.task))return;
   const minutes=Number(data.minutes);
   if(!Number.isSafeInteger(minutes)||minutes<0)return;
-  let body='Your Spaces task is due now.';
+  const label=test?null:await reminderLabel(data.device,data.task);
+  const title=typeof label?.title==='string'?label.title.replace(/\s+/g,' ').trim():'';
+  let body='Due now';
   if(test)body='Chrome reminders are working on this device.';
   else if(minutes>0){
     const [unit,size]=[['week',10080],['day',1440],['hour',60],['minute',1]].find(([,size])=>minutes%size===0);
     const n=minutes/size;
-    body='A task is due in '+n+' '+unit+(n===1?'':'s')+'.';
+    body='Due in '+n+' '+unit+(n===1?'':'s');
+    if(Number.isFinite(label?.due)&&Math.abs(label.due-minutes*60000-Date.now())<=600000){
+      const time=new Date(label.due);
+      body+=' · '+(time.getHours()%12||12)+':'+String(time.getMinutes()).padStart(2,'0')+(time.getHours()<12?' am':' pm');
+    }
   }
-  await self.registration.showNotification(test?'Spaces test':'Spaces reminder',{
+  await self.registration.showNotification(test?'Spaces test':(title||'Spaces reminder'),{
     body,icon:new URL('icon-192.png',scope).href,tag:'spaces-'+data.tag,renotify:false,
     data:{device:data.device,task:test?'':data.task}
   });

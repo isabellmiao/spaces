@@ -2615,7 +2615,7 @@ function pushClock(zone){
   };
 }
 function alertPlan(state,now=Date.now(),zone=Intl.DateTimeFormat().resolvedOptions().timeZone){
-  const slots=[],hidden=new Set(),boards=new Set(),clock=pushClock(zone);
+  const slots=[],labels=new Map(),hidden=new Set(),boards=new Set(),clock=pushClock(zone);
   let skipped=0,elapsed=0;
   for(const f of state.folders)if(f.folderArchived)hidden.add(f.id);
   for(let n=hidden.size;;){
@@ -2641,12 +2641,13 @@ function alertPlan(state,now=Date.now(),zone=Intl.DateTimeFormat().resolvedOptio
         if(due-offset*60000<=now){elapsed++;continue}
         minutes.add(offset);
       }
+      if(minutes.size)labels.set(card.id,{title:String(card.title||'').trim().slice(0,512),due});
       for(const offset of minutes)slots.push([due-offset*60000,card.id,offset]);
     }
   }
   visit(state.cards);
   slots.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));
-  return {slots,skipped,elapsed};
+  return {slots,labels,skipped,elapsed};
 }
 function taskAlertWarning(card){
   const entries=taskReminderEntries(card);
@@ -2785,6 +2786,18 @@ const pushScope=new URL('./',import.meta.url);
 const pushRevision=session=>String(session.revision??'');
 const pushBinding=new URL('./spaces-device-binding',pushScope).href;
 const pushCache='spaces-push-'+pushScope.pathname;
+const pushLabels=new URL('./spaces-reminder-labels',pushScope).href;
+async function clearPushBinding(){
+  const cache=await caches.open(pushCache);
+  await Promise.all([cache.delete(pushBinding),cache.delete(pushLabels)]);
+}
+async function savePushLabels(session,device,revision,labels){
+  if(!device||session!==syncSession||signingOut||session.revision!==revision||pushDevice(session)!==device)return;
+  const cache=await caches.open(pushCache);
+  if(session!==syncSession||signingOut||session.revision!==revision||pushDevice(session)!==device)return;
+  await cache.put(pushLabels,new Response(JSON.stringify({device,labels}),{headers:{'Content-Type':'application/json'}}));
+  session.labelRevision=pushRevision(session);
+}
 const pushSupported=()=>isSecureContext&&'caches' in window&&'Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator;
 function pushBrowserKey(session){return 'spaces-push:'+pushScope.pathname+':'+session.ref.parent.parent.id}
 function pushDevice(session){try{return localStorage.getItem(pushBrowserKey(session))}catch{return null}}
@@ -2799,7 +2812,10 @@ async function pushQueue(json,uid,zone,previous='[]'){
   const upcoming=compact.filter(row=>row[0]>now||known.has(JSON.stringify(row)));
   const queue=JSON.stringify(upcoming);
   if(queue.length>450000)throw Error('Too many reminders. Reduce the number of active reminders.');
-  return {queue,skipped:plan.skipped};
+  // Titles stay on the enrolled browser. Never send this local lookup to Firestore or FCM.
+  const labels={};
+  for(const [id,hash] of hashes)labels[await hash]=plan.labels.get(id);
+  return {queue,labels,skipped:plan.skipped};
 }
 function showPushState(session){
   if(!session||session!==syncSession)return;
@@ -2825,7 +2841,12 @@ function watchChromePush(session){
   session.pushRef=doc(session.ref,'push','config');
   session.stopPush=onSnapshot(session.pushRef,{includeMetadataChanges:true},snap=>{
     if(session!==syncSession||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
+    const wasEnabled=session.enabledHere;
     session.pushConfig=snap.data()||{};
+    if(wasEnabled&&!session.pushConfig.devices?.[pushDevice(session)]){
+      session.labelRevision=undefined;
+      clearPushBinding().catch(()=>{});
+    }
     showPushState(session);
     spacesEnhanceSettings();
     syncChromeSchedule();
@@ -2844,11 +2865,17 @@ function watchChromePush(session){
 async function syncChromeSchedule(){
   const session=syncSession;
   if(!session?.ready||signingOut||!session.pushConfig||session.pushWriting||session.remote||window.spacesIdentity.sync!=='Synced'||
-     !Object.keys(session.pushConfig.devices||{}).length||session.pushConfig.revision===pushRevision(session))return;
+     !Object.keys(session.pushConfig.devices||{}).length)return;
+  const device=pushDevice(session);
+  const refreshLabels=device&&session.pushConfig.devices?.[device]&&session.labelRevision!==pushRevision(session);
+  const upload=session.pushConfig.revision!==pushRevision(session);
+  if(!upload&&!refreshLabels)return;
   const {revision,saved}=session;
   session.pushWriting=true;
   try{
     const plan=await pushQueue(saved,session.ref.parent.parent.id,session.pushConfig.zone,session.pushConfig.queue);
+    if(refreshLabels)await savePushLabels(session,device,revision,plan.labels).catch(()=>B.notify('Chrome could not save reminder titles on this device.'));
+    if(!upload)return;
     await runTransaction(db,async tx=>{
       const main=await tx.get(session.ref),cfg=(await tx.get(session.pushRef)).data();
       if(session!==syncSession||signingOut||!cfg||cfg.revision===String(revision??'')||!Object.keys(cfg.devices||{}).length||revisionOf(main.data())!==revision)return;
@@ -2872,7 +2899,7 @@ async function disableChromePush(session){
   const key=pushDevice(session);
   if(!key)return;
   session.renewed=true;
-  await (await caches.open(pushCache)).delete(pushBinding);
+  await clearPushBinding();session.labelRevision=undefined;
   try{
     await runTransaction(db,async tx=>{
       const docSnap=await tx.get(session.pushRef),config=docSnap.data();
@@ -2905,7 +2932,7 @@ async function manageChromePush(action='toggle'){
       return;
     }
     if(!session.pushConfig)throw Error('Publish the reminder rules in Firebase, then refresh Spaces.');
-    if(action!=='renew'&&!confirm('Allow Spaces to send Chrome notifications on this device? Your private Firebase schedule stores alert times, anonymous task references and a browser registration. Task titles and notes stay out of push messages.'))return;
+    if(action!=='renew'&&!confirm('Allow Spaces to send Chrome notifications on this device? Your private Firebase schedule stores alert times, anonymous task references and a browser registration. Chrome saves reminder titles on this device for notification previews. Titles may appear on the lock screen. Task titles and notes stay out of push messages.'))return;
     const vapid=spacesPublicPushKey;
     if(session.pushConfig.vapid&&session.pushConfig.vapid!==vapid)throw Error('Your existing Chrome registrations use a different key. Check the Firebase Web Push certificate before changing devices.');
     if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('Allow Chrome notifications for Spaces to receive reminders.');
@@ -2934,6 +2961,7 @@ async function manageChromePush(action='toggle'){
     if(session!==syncSession||signingOut)return;
     localStorage.setItem(pushBrowserKey(session),key);
     await (await caches.open(pushCache)).put(pushBinding,new Response(key));
+    await savePushLabels(session,key,revision,plan.labels);
     session.renewed=true;
     if(action!=='renew')B.notify('Device registered. Use Send test to check delivery.');
   }catch(error){
@@ -3191,7 +3219,7 @@ function spacesEnhanceSettings(){
       <button type="button" class="integration-button" id="spaces-push">${syncSession?.enabledHere?'Turn off on this device':'Enable on this device'}</button>
       ${syncSession?.enabledHere?'<button type="button" class="integration-button" id="spaces-push-test">Send test</button>':''}
     </div>
-    <small class="integration-copy">Set a date and add a reminder. Date-only tasks use 9 am. Notifications hide task titles. Open an alert to view its task after sign-in.</small>
+    <small class="integration-copy">Set a date and add a reminder. Date-only tasks use 9 am. Notifications show task titles, including on the lock screen if previews are allowed. Open an alert to view its task after sign-in.</small>
     ${unlinked.length?`<h3 class="integration-heading">Unlinked Drive uploads</h3><div class="integration-list">
       ${unlinked.map(file=>`<div class="integration-row">
         <span class="integration-icon">${ico('paperclip')}</span>
@@ -3378,7 +3406,7 @@ if(!configured){window.spacesIdentity.sync='Setup required';B.showGate('Spaces s
   onAuthStateChanged(auth,async u=>{
     if(u?.uid===window.spacesIdentity.user?.uid && syncSession)return;
     syncSession?.stopPush?.();
-    if(syncSession&&pushSupported())try{await (await caches.open(pushCache)).delete(pushBinding)}catch{}
+    if(pushSupported()&&(!u||syncSession))try{await clearPushBinding()}catch{}
     clearTimeout(syncSession?.timer);unsubscribe();syncSession=null;
     window.spacesPushStatus='Chrome reminders are off on this device.';window.spacesPushZone=undefined;
     connectionEpoch++;

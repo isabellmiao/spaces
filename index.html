@@ -2779,6 +2779,8 @@ const unlinkedDriveUploads=new Map();
 window.spacesIdentity={configured:false,user:null,sync:'Not configured',drive:false};
 const configured=firebaseConfig&&Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith('REPLACE_'));
 // A separate, owner-only Firestore document keeps device registrations out of backups.
+// Public Web Push application key. The signing key stays with Firebase.
+const spacesPublicPushKey='BKqGLjBLQIlkrMqhi4_xPZtIK9BPp2Ise4u3p9Zy7PLwKXpXFILDpOgYOZKzdUxH8zut9SD_cfsP9xyvkJh2Xfo';
 const pushScope=new URL('./',import.meta.url);
 const pushRevision=session=>String(session.revision??'');
 const pushBinding=new URL('./spaces-device-binding',pushScope).href;
@@ -2904,13 +2906,8 @@ async function manageChromePush(action='toggle'){
     }
     if(!session.pushConfig)throw Error('Publish the reminder rules in Firebase, then refresh Spaces.');
     if(action!=='renew'&&!confirm('Allow Spaces to send Chrome notifications on this device? Your private Firebase schedule stores alert times, anonymous task references and a browser registration. Task titles and notes stay out of push messages.'))return;
-    let vapid=session.pushConfig.vapid;
-    if(!vapid){
-      if(action==='renew')return;
-      vapid=prompt('Paste the PUBLIC Web Push certificate key from Firebase → Project settings → Cloud Messaging. Never paste a private key.')?.trim();
-      if(!vapid)return;
-    }
-    if(!/^[A-Za-z0-9_-]{87}$/.test(vapid)||atob(vapid.replace(/-/g,'+').replace(/_/g,'/').concat('=' )).charCodeAt(0)!==4)throw Error('Check the public Web Push key.');
+    const vapid=spacesPublicPushKey;
+    if(session.pushConfig.vapid&&session.pushConfig.vapid!==vapid)throw Error('Your existing Chrome registrations use a different key. Check the Firebase Web Push certificate before changing devices.');
     if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('Allow Chrome notifications for Spaces to receive reminders.');
     const registration=await navigator.serviceWorker.register(new URL('spaces-push.js',pushScope),{scope:pushScope.href});
     await navigator.serviceWorker.ready;

@@ -446,6 +446,12 @@ a.integration-button{display:inline-flex;align-items:center;justify-content:cent
 .group-order-row button:disabled{opacity:.3;cursor:default}
 @media(max-width:760px),(pointer:coarse){.group-order-row button{width:44px;height:44px}.quick13{max-height:calc(100dvh - 24px)}}
 
+
+.spaces-alert-status{display:block;line-height:1.45;color:var(--muted);overflow-wrap:anywhere;margin:6px 0 10px}
+.spaces-alert-status:empty{display:none}
+.push-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.push-controls button{min-height:40px;white-space:normal}
+@media(max-width:760px){.push-controls button{min-height:44px}.spaces-alert-status{font-size:14px}}
 </style></head><body><div id="app"></div><div id="pop"></div><div id="toast" class="toast hidden" role="status"></div><script>
 const $=s=>document.querySelector(s), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const id=()=>Math.random().toString(36).slice(2,10);const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const rel=n=>{let d=new Date();d.setDate(d.getDate()+n);return day(d)};const dateLabel=x=>x?x===day()?'Today':new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
 const init={folders:[{id:'personal',name:'Personal',icon:'🌿',goal:'',milestone:'',links:'',open:true},{id:'work',name:'Work & projects',icon:'◈',goal:'Create a clearer, more useful website experience.',milestone:'Review project scope',links:'https://example.com',open:true},{id:'coffee',name:'Coffee',icon:'☕',goal:'',milestone:'',links:'',open:false}],boards:[{id:'travel',folder:'personal',name:'Japan trip',icon:'✈',view:'List',columns:[{id:'ideas',name:'Ideas',color:'#9a88bd',mode:'none',sections:[]},{id:'book',name:'Bookings',color:'#7fa893',mode:'none',sections:[]}]},{id:'website',folder:'work',name:'Website revamp',icon:'▤',view:'List',columns:[{id:'features',name:'Features',color:'#a28bc5',mode:'manual',sections:['Important notes','Current focus','Later']},{id:'roadmap',name:'Roadmap',color:'#79a890',mode:'none',sections:[]},{id:'delivery',name:'Delivery',color:'#ceaa75',mode:'none',sections:[]}]},{id:'brew',folder:'coffee',name:'Brewing notes',icon:'☷',view:'List',columns:[{id:'recipes',name:'Recipes',color:'#b99381',mode:'none',sections:[]}]}],cards:[],accent:'#8067b2',nav:'website',rail:false};
@@ -812,7 +818,14 @@ function taskReminderEntries(card){
   if(Array.isArray(card.reminders))return [...card.reminders];
   const text=typeof card.reminder==='string'?card.reminder.trim():'';
   if(!text)return [];
-  if(/^at due time$/i.test(text))return [{amount:0,unit:'minutes'}];
+  // Imported iCalendar triggers use zero or a negative duration before the deadline.
+  if(/^(?:at due time|(?:TRIGGER:)?[+-]?PT0S)$/i.test(text))return [{amount:0,unit:'minutes'}];
+  const duration=text.match(/^(?:TRIGGER:)?-P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i);
+  if(duration&&duration.slice(1).some(Boolean)){
+    const [weeks,days,hours,minutes,seconds]=duration.slice(1).map(x=>Number(x||0));
+    const total=weeks*10080+days*1440+hours*60+minutes+seconds/60;
+    if(Number.isSafeInteger(total))return [{amount:total,unit:'minutes'}];
+  }
   const match=text.match(/^(\d+)\s+(min(?:ute)?|hour|day|week)s?\s+before$/i);
   if(!match)return [{text}];
   const unit=match[2].toLowerCase();
@@ -820,7 +833,8 @@ function taskReminderEntries(card){
   return validTaskReminder(entry)?[entry]:[{text}];
 }
 function taskReminderControls(card){
-  return `<h3>Reminders</h3>${taskReminderEntries(card).map((entry,index)=>{
+  return `<h3>Reminders</h3><small class="spaces-alert-status" data-alert-status>${E(alertStatus())}</small>
+    <small class="spaces-alert-status" data-task-alert="${E(card.id)}">${E(taskAlertWarning(card))}</small>${taskReminderEntries(card).map((entry,index)=>{
     const label='Reminder '+(index+1);
     return `<div class="schedule-reminder-row">
       ${entry.text?`<span class="legacy-reminder">${E(entry.text)}</span>`:`
@@ -837,6 +851,8 @@ function taskReminderControls(card){
 function saveTaskReminders(card,entries){
   snapshot();
   card.reminders=entries;
+  const warning=$('[data-task-alert]');
+  if(warning)warning.textContent=taskAlertWarning(card);
   const first=entries[0];
   card.reminder=!first?'':first.text||(first.amount?`${first.amount} ${first.unit} before`:'At due time');
   save();
@@ -886,6 +902,8 @@ function setTaskDateTime(cardId,due,time){
   snapshot();
   card.due=due;
   card.time=time;
+  const warning=$('[data-task-alert]');
+  if(warning)warning.textContent=taskAlertWarning(card);
   commit();
   return true;
 }
@@ -1390,6 +1408,7 @@ function validateWorkspace(data){
     trashIds.add(entry.id);
     validateRecords(entry,false);
   }
+  delete data.alertChannel;
   for(const key of ['columnColours','hiddenAccents14']){
     if(!list(data[key],key,true).every(isText))throw Error('Invalid colour palette');
   }
@@ -2570,6 +2589,82 @@ const spacesAttachLocal16=attach,spacesRetrieveLocal16=retrieveAttachment;
 attach=async function(i,el){if(window.spacesUploadFiles)return window.spacesUploadFiles(i,[...el.files]);return spacesAttachLocal16(i,el)};
 retrieveAttachment=async function(i,j){let a=cget(i)?.attachments?.[j];if(a?.driveFileId&&window.spacesPreviewDrive)return window.spacesPreviewDrive(a);return spacesRetrieveLocal16(i,j)};
 window.downloadDriveAttachment=async function(i,j){let a=cget(i)?.attachments?.[j];if(a?.driveFileId&&window.spacesDownloadDrive)return window.spacesDownloadDrive(a)};
+// Chrome delivery is independent of the Calendar and Drive connections.
+const alertMinutes={minutes:1,hours:60,days:1440,weeks:10080};
+async function alertHash(value){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function pushClock(zone){
+  const format=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const wall=ms=>{
+    const parts=Object.fromEntries(format.formatToParts(ms).map(p=>[p.type,p.value]));
+    return parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute;
+  };
+  return card=>{
+    const local=card.due+'T'+(card.time||'09:00');
+    const nominal=Date.parse(local+':00Z');
+    if(!Number.isFinite(nominal))return NaN;
+    let instant=nominal;
+    for(let pass=0;pass<3;pass++){
+      const displayed=wall(instant);
+      if(displayed===local)return instant;
+      instant+=nominal-Date.parse(displayed+':00Z');
+    }
+    return NaN;
+  };
+}
+function alertPlan(state,now=Date.now(),zone=Intl.DateTimeFormat().resolvedOptions().timeZone){
+  const slots=[],hidden=new Set(),boards=new Set(),clock=pushClock(zone);
+  let skipped=0,elapsed=0;
+  for(const f of state.folders)if(f.folderArchived)hidden.add(f.id);
+  for(let n=hidden.size;;){
+    for(const f of state.folders)if(hidden.has(f.parent)||hidden.has(f.folder))hidden.add(f.id);
+    if(n===hidden.size)break;
+    n=hidden.size;
+  }
+  for(const b of state.boards)if(b.boardArchived||hidden.has(b.folder))boards.add(b.id);
+  function visit(cards){
+    for(const card of cards){
+      if(card.deleted||card.archived||hidden.has(card.folder)||boards.has(card.board))continue;
+      visit(card.sub||[]);
+      if(card.type!=='Task'||card.done)continue;
+      const entries=taskReminderEntries(card);
+      if(!entries.length)continue;
+      const due=clock(card);
+      if(!Number.isFinite(due)){skipped++;continue}
+      if(due<=now)continue;
+      const minutes=new Set();
+      for(const entry of entries){
+        const offset=entry.amount*alertMinutes[entry.unit];
+        if(entry.text||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(due-offset*60000)){skipped++;continue}
+        if(due-offset*60000<=now){elapsed++;continue}
+        minutes.add(offset);
+      }
+      for(const offset of minutes)slots.push([due-offset*60000,card.id,offset]);
+    }
+  }
+  visit(state.cards);
+  slots.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));
+  return {slots,skipped,elapsed};
+}
+function taskAlertWarning(card){
+  const entries=taskReminderEntries(card);
+  if(!entries.length)return '';
+  if(!card.due)return 'Choose a due date to schedule a reminder.';
+  if(entries.some(r=>r.text))return 'Unknown reminder format. Remove it and choose a new reminder.';
+  const plan=alertPlan({cards:[{...card,sub:[]}],folders:[],boards:[]},Date.now(),window.spacesPushZone);
+  if(!plan.slots.length)return 'Choose a future date and reminder time.';
+  return (card.time?'':'Date-only tasks use 9 am. ')+(plan.elapsed?'Some reminder times have passed. ':'')+(card.repeat?'Only the current due date is scheduled.':'');
+}
+function alertStatus(){
+  return window.spacesPushStatus||'Local preview only. Chrome push requires the published HTTPS app.';
+}
+function reportAlerts(message){
+  window.spacesPushStatus=message;
+  document.querySelectorAll('[data-alert-status]').forEach(node=>node.textContent=message);
+}
+
 function connectionHint(kind,connected){
   const uid=window.spacesIdentity?.user?.uid;
   if(!uid)return false;
@@ -2673,7 +2768,7 @@ SpacesBridge.showGate('Spaces');
 </script>
 <script type="module">
 import {firebaseConfig} from './firebase-config.js';
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {initializeApp,getApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,reauthenticateWithPopup,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {getFirestore,doc,onSnapshot,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const B=window.SpacesBridge,T={calendar:'',drive:''};
@@ -2683,6 +2778,198 @@ let signingOut=false;
 const unlinkedDriveUploads=new Map();
 window.spacesIdentity={configured:false,user:null,sync:'Not configured',drive:false};
 const configured=firebaseConfig&&Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith('REPLACE_'));
+// A separate, owner-only Firestore document keeps device registrations out of backups.
+const pushScope=new URL('./',import.meta.url);
+const pushRevision=session=>String(session.revision??'');
+const pushBinding=new URL('./spaces-device-binding',pushScope).href;
+const pushCache='spaces-push-'+pushScope.pathname;
+const pushSupported=()=>isSecureContext&&'caches' in window&&'Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator;
+function pushBrowserKey(session){return 'spaces-push:'+pushScope.pathname+':'+session.ref.parent.parent.id}
+function pushDevice(session){try{return localStorage.getItem(pushBrowserKey(session))}catch{return null}}
+async function pushQueue(json,uid,zone,previous='[]'){
+  const now=Date.now();
+  const plan=alertPlan(JSON.parse(json),now-300000,zone);
+  const hashes=new Map();
+  for(const item of plan.slots)if(!hashes.has(item[1]))hashes.set(item[1],alertHash(uid+'|'+item[1]));
+  const compact=await Promise.all(plan.slots.map(async ([time,id,minutes])=>[time,await hashes.get(id),minutes]));
+  // Retain imminent alerts already queued until the next timer check, including during unrelated edits.
+  const known=new Set(JSON.parse(previous).map(row=>JSON.stringify(row)));
+  const upcoming=compact.filter(row=>row[0]>now||known.has(JSON.stringify(row)));
+  const queue=JSON.stringify(upcoming);
+  if(queue.length>450000)throw Error('Too many reminders. Reduce the number of active reminders.');
+  return {queue,skipped:plan.skipped};
+}
+function showPushState(session){
+  if(!session||session!==syncSession)return;
+  const config=session.pushConfig;
+  const device=pushDevice(session);
+  session.enabledHere=!!(device&&config?.devices?.[device]);
+  window.spacesPushZone=config?.zone;
+  let message='Off on this device. Enable separately in Chrome on Android and Mac.';
+  if(!pushSupported())message='Open the published HTTPS site in Chrome to enable reminders.';
+  else if(Notification.permission==='denied')message='Notifications blocked. Allow notifications for this site in Chrome.';
+  else if(session.pushError)message=session.pushError;
+  else if(session.enabledHere){
+    if(config.tests?.[device])message='Test requested. Keep Chrome available for the next minute.';
+    else if(!config.checkedAt||Date.now()-config.checkedAt>300000)message='Waiting for the private reminder timer. Check setup if this lasts over five minutes.';
+    else if(config.deliveryError)message='Delivery needs attention. Send a test and check the private timer.';
+    else if(config.revision!==pushRevision(session)||window.spacesIdentity.sync!=='Synced')message='Waiting for reminder changes to sync.';
+    else message='Enabled · '+JSON.parse(config.queue||'[]').filter(([at])=>at>Date.now()).length+' upcoming alerts · '+config.zone+(config.skipped?' · '+config.skipped+' need a date or valid reminder':'');
+  }
+  reportAlerts(message);
+}
+function watchChromePush(session){
+  if(!pushSupported()){showPushState(session);return}
+  session.pushRef=doc(session.ref,'push','config');
+  session.stopPush=onSnapshot(session.pushRef,{includeMetadataChanges:true},snap=>{
+    if(session!==syncSession||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
+    session.pushConfig=snap.data()||{};
+    showPushState(session);
+    spacesEnhanceSettings();
+    syncChromeSchedule();
+    const device=pushDevice(session);
+    if(device&&!session.renewed&&session.pushConfig.devices?.[device]){
+      session.renewed=true;
+      if(Notification.permission==='granted')manageChromePush('renew');
+      else disableChromePush(session).catch(()=>{});
+    }
+  },()=>{
+    if(session!==syncSession)return;
+    session.pushError='Reminder setup is incomplete. Check the Spaces notification rules in Firebase.';
+    showPushState(session);
+  });
+}
+async function syncChromeSchedule(){
+  const session=syncSession;
+  if(!session?.ready||signingOut||!session.pushConfig||session.pushWriting||session.remote||window.spacesIdentity.sync!=='Synced'||
+     !Object.keys(session.pushConfig.devices||{}).length||session.pushConfig.revision===pushRevision(session))return;
+  const {revision,saved}=session;
+  session.pushWriting=true;
+  try{
+    const plan=await pushQueue(saved,session.ref.parent.parent.id,session.pushConfig.zone,session.pushConfig.queue);
+    await runTransaction(db,async tx=>{
+      const main=await tx.get(session.ref),cfg=(await tx.get(session.pushRef)).data();
+      if(session!==syncSession||signingOut||!cfg||cfg.revision===String(revision??'')||!Object.keys(cfg.devices||{}).length||revisionOf(main.data())!==revision)return;
+      if(cfg.zone!==session.pushConfig.zone)return;
+      tx.update(session.pushRef,{revision:String(revision??''),queue:plan.queue,skipped:plan.skipped});
+    });
+    if(session===syncSession&&session.pushError?.startsWith('Reminder schedule'))session.pushError='';
+  }catch{
+    if(session===syncSession)session.pushError='Reminder schedule not saved. Check your connection and reopen Spaces.';
+  }finally{
+    session.pushWriting=false;
+    if(session===syncSession){showPushState(session);if(session.revision!==revision)syncChromeSchedule()}
+  }
+}
+async function pushSDK(){
+  const sdk=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js');
+  if(!await sdk.isSupported())throw Error('Push is unavailable in this browser.');
+  return {sdk,client:sdk.getMessaging(getApp())};
+}
+async function disableChromePush(session){
+  const key=pushDevice(session);
+  if(!key)return;
+  session.renewed=true;
+  await (await caches.open(pushCache)).delete(pushBinding);
+  try{
+    await runTransaction(db,async tx=>{
+      const docSnap=await tx.get(session.pushRef),config=docSnap.data();
+      if(!config||session!==syncSession)return;
+      delete config.devices[key];delete config.tests[key];
+      if(Object.keys(config.devices).length)tx.set(session.pushRef,config);
+      else tx.delete(session.pushRef);
+    });
+  }finally{
+    try{localStorage.removeItem(pushBrowserKey(session))}catch{}
+    try{if(session===syncSession&&Notification.permission==='granted'){const {sdk,client}=await pushSDK();if(session===syncSession)await sdk.deleteToken(client)}}catch{}
+  }
+}
+async function manageChromePush(action='toggle'){
+  const session=syncSession;
+  if(!pushSupported()){B.notify('Open the HTTPS site in Chrome.');return}
+  if(!session?.ready||session.pushBusy||signingOut)return;
+  session.pushBusy=true;session.pushError='';
+  try{
+    if(action==='toggle'&&session.enabledHere){
+      await disableChromePush(session);return;
+    }
+    if(action==='test'){
+      const key=pushDevice(session);
+      await runTransaction(db,async tx=>{
+        const cfg=(await tx.get(session.pushRef)).data();
+        if(!cfg?.devices?.[key]||session!==syncSession)throw Error('Enable reminders first.');
+        tx.update(session.pushRef,{tests:{...cfg.tests,[key]:Date.now()}});
+      });
+      return;
+    }
+    if(!session.pushConfig)throw Error('Publish the reminder rules in Firebase, then refresh Spaces.');
+    if(action!=='renew'&&!confirm('Allow Spaces to send Chrome notifications on this device? Your private Firebase schedule stores alert times, anonymous task references and a browser registration. Task titles and notes stay out of push messages.'))return;
+    let vapid=session.pushConfig.vapid;
+    if(!vapid){
+      if(action==='renew')return;
+      vapid=prompt('Paste the PUBLIC Web Push certificate key from Firebase → Project settings → Cloud Messaging. Never paste a private key.')?.trim();
+      if(!vapid)return;
+    }
+    if(!/^[A-Za-z0-9_-]{87}$/.test(vapid)||atob(vapid.replace(/-/g,'+').replace(/_/g,'/').concat('=' )).charCodeAt(0)!==4)throw Error('Check the public Web Push key.');
+    if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('Allow Chrome notifications for Spaces to receive reminders.');
+    const registration=await navigator.serviceWorker.register(new URL('spaces-push.js',pushScope),{scope:pushScope.href});
+    await navigator.serviceWorker.ready;
+    if(session!==syncSession||signingOut)return;
+    const {sdk,client}=await pushSDK();
+    const token=await sdk.getToken(client,{vapidKey:vapid,serviceWorkerRegistration:registration});
+    if(!token)throw Error('Chrome did not register this device.');
+    const uid=session.ref.parent.parent.id;
+    const key=await alertHash(uid+'|'+token),previous=pushDevice(session);
+    const zone=session.pushConfig.zone||Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const {saved,revision}=session;
+    const plan=await pushQueue(saved,uid,zone,session.pushConfig.queue);
+    if(session!==syncSession||signingOut)return;
+    await runTransaction(db,async tx=>{
+      const main=await tx.get(session.ref),docSnap=await tx.get(session.pushRef);
+      if(session!==syncSession||signingOut||revisionOf(main.data())!==revision||session.revision!==revision)throw Error('Wait for Spaces to sync and try again.');
+      const cfg=docSnap.data()||{vapid,devices:{},tests:{},zone,checkedAt:0,deliveryError:false};
+      if(cfg.vapid!==vapid||cfg.zone!==zone)throw Error('Refresh Spaces to use your existing reminder settings.');
+      if(previous&&previous!==key){delete cfg.devices[previous];delete cfg.tests[previous]}
+      cfg.devices[key]=token;
+      if(Object.keys(cfg.devices).length>8)throw Error('Turn off reminders on an old device first.');
+      tx.set(session.pushRef,{...cfg,revision:String(revision??''),queue:plan.queue,skipped:plan.skipped});
+    });
+    if(session!==syncSession||signingOut)return;
+    localStorage.setItem(pushBrowserKey(session),key);
+    await (await caches.open(pushCache)).put(pushBinding,new Response(key));
+    session.renewed=true;
+    if(action!=='renew')B.notify('Device registered. Use Send test to check delivery.');
+  }catch(error){
+    if(session===syncSession){
+      session.pushError=error.code==='permission-denied'?'Check the Spaces reminder rules in Firebase.':error.code?'Chrome registration failed. Check your public key and Firebase Messaging settings.':error.message;
+      if(action!=='renew')B.notify(session.pushError);
+    }
+  }finally{
+    session.pushBusy=false;
+    if(session===syncSession){showPushState(session);spacesEnhanceSettings()}
+  }
+}
+async function openPushTarget(){
+  const hash=location.hash.match(/^#spaces-reminder-([a-f0-9]{64})$/)?.[1];
+  const uid=auth.currentUser?.uid,session=syncSession;
+  if(!hash||!uid||!session?.ready||!spacesUnlocked)return;
+  history.replaceState(history.state,'',location.pathname+location.search);
+  for(const {card} of walkCards()){
+    if(card.deleted||card.archived||!taskReminderEntries(card).length)continue;
+    if(await alertHash(uid+'|'+card.id)===hash){
+      if(session===syncSession&&spacesUnlocked&&cget(card.id))openCard(card.id);
+      return;
+    }
+  }
+  if(session===syncSession)B.notify('This reminder is no longer active.');
+}
+window.addEventListener('hashchange',openPushTarget);
+navigator.serviceWorker?.addEventListener('message',event=>{
+  const key=event.data?.spacesTask;
+  if(event.source?.scriptURL!==new URL('spaces-push.js',pushScope).href||typeof key!=='string'||!/^[0-9a-f]{64}$/.test(key))return;
+  location.hash='spaces-reminder-'+key;
+});
+
 function authError(e){let code=String(e?.code||'');if(code.includes('popup-closed'))return 'Sign-in was cancelled.';if(code.includes('popup-blocked'))return 'Your browser blocked the sign-in window. Allow pop-ups and try again.';if(code.includes('unauthorized-domain'))return 'This domain is not authorised in Firebase Authentication.';return e?.message||'Sign-in failed.'}
 function gate(message='Your tasks, notes and settings are private to your account.') {B.showGate('Spaces',message,'<button class="primary" id="spaces-signin">Continue with Google</button><p class="spaces-security-note">Calendar and Drive access are requested separately, only when you connect those features.</p>');document.querySelector('#spaces-signin').onclick=login}
 async function login(){try{let p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,p)}catch(e){gate(authError(e))}}
@@ -2700,7 +2987,12 @@ async function scopedLogin(kind){
   T[kind]=credential.accessToken;
   return credential.accessToken;
 }
-function syncStatus(text){window.spacesIdentity.sync=text;spacesEnhanceSettings()}
+function syncStatus(text){
+  window.spacesIdentity.sync=text;
+  spacesEnhanceSettings();
+  if(text==='Synced')syncChromeSchedule();
+  if(syncSession?.pushConfig)showPushState(syncSession);
+}
 function serial(){return JSON.stringify(B.state())}
 const partSize=180000, maxParts=40;
 const revisionOf=record=>record?.revision??record?.updatedAt?.valueOf()??null;
@@ -2818,6 +3110,7 @@ async function startSync(u){
       refreshSnapshot(session);
     },()=>{if(session===syncSession)syncStatus('Sync interrupted')});
     session.ready=true;
+    if(typeof watchChromePush==='function')watchChromePush(session);
     syncStatus('Synced');
     return true;
   }catch{
@@ -2830,7 +3123,7 @@ async function loadAccount(user){
   B.showGate('Spaces');
   const loaded=await startSync(user);
   if(epoch!==connectionEpoch||auth.currentUser?.uid!==user.uid)return;
-  if(loaded){B.clearGate();B.unlock();return}
+  if(loaded){B.clearGate();B.unlock();openPushTarget();return}
   B.showGate('Could not load Spaces','Reconnect and try again to open your saved workspace.',
     '<div class="actions"><button type="button" id="spaces-load-signout">Sign out</button><button type="button" class="primary" id="spaces-retry-load">Retry</button></div>');
   document.getElementById('spaces-retry-load').onclick=()=>loadAccount(user);
@@ -2845,6 +3138,9 @@ async function requestSignOut(discard=false){
   for(const node of document.querySelectorAll('#app,#pop'))node.inert=true;
   try{
     if(!discard)await flushPendingChanges(session);
+    if(session&&pushDevice(session)){
+      try{await disableChromePush(session)}catch{B.notify('Could not remove the old device registration from the server.')}
+    }
     if(epoch===connectionEpoch)await signOut(auth);
   }catch(error){
     if(epoch!==connectionEpoch)return;
@@ -2892,6 +3188,13 @@ function spacesEnhanceSettings(){
       ${row('calendar','Google Calendar',calendarConnected?'Connected':gcAccessExpired||gcToken?'Access expired':calendarKnown?'Reconnect needed':'Not connected',calendarConnected,'spaces-calendar',calendarConnected?'Manage':calendarKnown?'Reconnect':'Connect')}
       ${row('folder','Google Drive',driveConnected?'Connected':driveExpired?'Access expired':driveKnown?'Reconnect needed':'Not connected',driveConnected,'spaces-drive',driveConnected?'Disconnect':driveKnown?'Reconnect':'Connect')}
     </div>
+    <h3 class="integration-heading">Chrome reminders</h3>
+    <p class="integration-copy" role="status" data-alert-status>${B.escape(alertStatus())}</p>
+    <div class="push-controls">
+      <button type="button" class="integration-button" id="spaces-push">${syncSession?.enabledHere?'Turn off on this device':'Enable on this device'}</button>
+      ${syncSession?.enabledHere?'<button type="button" class="integration-button" id="spaces-push-test">Send test</button>':''}
+    </div>
+    <small class="integration-copy">Set a date and add a reminder. Date-only tasks use 9 am. Notifications hide task titles. Open an alert to view its task after sign-in.</small>
     ${unlinked.length?`<h3 class="integration-heading">Unlinked Drive uploads</h3><div class="integration-list">
       ${unlinked.map(file=>`<div class="integration-row">
         <span class="integration-icon">${ico('paperclip')}</span>
@@ -2904,6 +3207,8 @@ function spacesEnhanceSettings(){
   section.querySelector('#spaces-login')?.addEventListener('click',login);
   section.querySelector('#spaces-signout')?.addEventListener('click',()=>requestSignOut());
   section.querySelector('#spaces-calendar')?.addEventListener('click',gcSetup);
+  section.querySelector('#spaces-push')?.addEventListener('click',()=>manageChromePush());
+  section.querySelector('#spaces-push-test')?.addEventListener('click',()=>manageChromePush('test'));
   section.querySelector('#spaces-drive')?.addEventListener('click',driveConnected?disconnectDrive:window.spacesConnectDrive);
   if(focused)document.getElementById(focused)?.focus({preventScroll:true});
 }
@@ -3069,13 +3374,16 @@ window.spacesPreviewDrive=attachment=>{
 window.spacesDownloadDrive=async a=>{try{let r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(a.driveFileId)}?alt=media`),blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=a.name||'attachment';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){B.notify(e.message)}};
 if(!configured){window.spacesIdentity.sync='Setup required';B.showGate('Spaces setup required','Add your Firebase web configuration to firebase-config.js before hosting this app. No credential has been invented or embedded.','<p class="spaces-security-note">See SETUP.md in the deployment folder.</p>')}else{
   window.spacesIdentity.configured=true;
-  const app=initializeApp(firebaseConfig);
+  const app=initializeApp({...firebaseConfig,messagingSenderId:firebaseConfig.messagingSenderId||firebaseConfig.appId.split(':')[1]});
   auth=getAuth(app);
   db=getFirestore(app);
   await setPersistence(auth,browserLocalPersistence);
   onAuthStateChanged(auth,async u=>{
     if(u?.uid===window.spacesIdentity.user?.uid && syncSession)return;
+    syncSession?.stopPush?.();
+    if(syncSession&&pushSupported())try{await (await caches.open(pushCache)).delete(pushBinding)}catch{}
     clearTimeout(syncSession?.timer);unsubscribe();syncSession=null;
+    window.spacesPushStatus='Chrome reminders are off on this device.';window.spacesPushZone=undefined;
     connectionEpoch++;
     signingOut=false;
     T.calendar='';driveConnection=null;clearDriveSession(false);

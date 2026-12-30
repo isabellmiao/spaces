@@ -27,6 +27,8 @@ async function showSpacesPush(data){
   const title=typeof label?.title==='string'?label.title.replace(/\s+/g,' ').trim():'';
   let body='Due now';
   if(test)body='Chrome reminders are working on this device.';
+  else if(minutes===0&&label?.fixedTimes?.some(at=>Math.abs(at-Date.now())<=600000)&&
+          (!Number.isFinite(label.due)||Math.abs(label.due-Date.now())>600000))body='Scheduled reminder';
   else if(minutes>0){
     const [unit,size]=[['week',10080],['day',1440],['hour',60],['minute',1]].find(([,size])=>minutes%size===0);
     const n=minutes/size;
